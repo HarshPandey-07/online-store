@@ -12,43 +12,55 @@ A full-stack online store application built with React and Spring Boot, featurin
 ## Screenshots 🖼️
 
 ### Landing Page
+
 ![Home Page](./frontend/public/Screenshot-Home_Page.png)
-> *This page shows products available for users to purchase.*
+
+> _This page shows products available for users to purchase._
 
 ### Dashboard Admin
+
 ![Dashboard Admin](./frontend/public/Screenshot-Dashboard_Admin.png)
-> *The main control center showing system stats and last orders for admins.*
+
+> _The main control center showing system stats and last orders for admins._
 
 ### Sidebar for Admin
+
 ![Sidebar for admin](./frontend/public/Screenshot-Sidebar_Admin.png)
-> *This sidebar shows the admin navigation menu.*
+
+> _This sidebar shows the admin navigation menu._
 
 ### Product Management Page Admin
+
 ![Product page admin](./frontend/public/Screenshot-Product_Page_Admin.png)
-> *This page shows product management for admins.*
+
+> _This page shows product management for admins._
 
 ## Features 💻
 
 ### User 👤
-* User login & signup system
-* Ordering system (cart)
-* Search products
+
+- User login & signup system
+- Ordering system (cart)
+- Search products
 
 ### Admin 🧑‍💻
-* Admin panel
-* Admin stats
-* Add, edit, and delete products
-* Refill stock
-* Deliver and cancel orders
-* Change user roles
+
+- Admin panel
+- Admin stats
+- Add, edit, and delete products
+- Refill stock
+- Deliver and cancel orders
+- Change user roles
 
 ## Frontend
+
 - React
 - Tailwind CSS
 - Vite
 - npm
 
 ## Backend
+
 - Java 25
 - Spring Boot
 - Spring Security
@@ -59,14 +71,23 @@ A full-stack online store application built with React and Spring Boot, featurin
 ## To run the project 🚀
 
 ### Configure `application.properties`
+
 - Sample already provided to `application.properties.example` in the `firstSpring/src/main/resources` location.
 
 ### Database configuration
+
 1. Create a database. example `online_store`.
 2. Configure db credentials in `application.properties`.
 3. Run the Spring Boot application once to automatically create the required database tables, roles, categories and an admin account as configured in application.properties.
 
-### Frontend 
+### To run with dev profile for backend
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+### Frontend
+
 ```bash
 cd frontend
 npm install
@@ -74,13 +95,16 @@ npm run dev
 ```
 
 ### Backend
+
 Windows
+
 ```bash
 cd firstSpring
 mvnw.cmd spring-boot:run
 ```
 
 MacOS/Linux
+
 ```bash
 cd firstSpring
 ./mvnw spring-boot:run

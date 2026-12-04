@@ -1,5 +1,8 @@
 package com.harsh.firstSpring.repository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -19,4 +22,8 @@ public interface ProductRepo extends JpaRepository<Product, Integer> {
         OR LOWER(p.category.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
     """)
     List<Product> searchItems(@Param("keyword") String keyword);
+
+    @Override
+    @EntityGraph(attributePaths = {"category"})
+    Page<Product> findAll(Pageable pageable);
 }

@@ -33,6 +33,7 @@ build/
 
 ### Application Properties ###
 application.properties
+application-dev.properties
 
 # Logs
 logs

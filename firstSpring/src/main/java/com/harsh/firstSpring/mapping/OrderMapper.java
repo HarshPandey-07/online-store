@@ -15,13 +15,12 @@ import java.util.List;
 
 @Component
 public class OrderMapper {
-    public PageResponse<ResOrderDTO> toPageDto(Page<Order> orders) {
-        PageResponse<ResOrderDTO> dto = new PageResponse<>();
-        List<ResOrderDTO> orderList = new ArrayList<>();
+    public PageResponse<OrderDetailDTO> toPageDto(Page<Order> orders) {
+        PageResponse<OrderDetailDTO> dto = new PageResponse<>();
+        List<OrderDetailDTO> orderList = new ArrayList<>();
 
         for (Order order : orders) {
-            ResOrderDTO resOrderDTO = new ResOrderDTO();
-            mapResponseOrderDto(order, resOrderDTO);
+            OrderDetailDTO resOrderDTO = toDto(order);
             orderList.add(resOrderDTO);
         }
 
@@ -34,12 +33,33 @@ public class OrderMapper {
         return dto;
     }
 
-    public ResOrderDTO toDto(Order order) {
-        ResOrderDTO dto = new ResOrderDTO();
-        mapResponseOrderDto(order, dto);
+    public List<OrderDetailDTO> toDtoList(List<Order> orders) {
+        List<OrderDetailDTO> dto = new ArrayList<>();
+
+        for (Order order : orders) {
+            OrderDetailDTO resOrderDTO = toDto(order);
+            dto.add(resOrderDTO);
+        }
+
         return dto;
     }
 
+    public OrderDetailDTO toDto(Order order) {
+        List<ResOrderItemDTO> resOrderItemList = new ArrayList<>();
+
+        for (OrderItem items : order.getItems()) {
+            addItems(items, resOrderItemList);
+        }
+
+        return new OrderDetailDTO(
+                order.getId(),
+                order.getUser().getUsername(),
+                order.getTotalPrice(),
+                order.getCreatedAt(),
+                order.getStatus(),
+                resOrderItemList
+        );
+    }
 
     public void mapOrder(Order order, List<OrderItem> orderItems) {
         order.setStatus(OrderStatus.PENDING);
@@ -49,25 +69,6 @@ public class OrderMapper {
                         .multiply(BigDecimal.valueOf(item.getQuantity())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
         );
-    }
-
-    public void mapResponseOrderDto(Order order, ResOrderDTO dto) {
-        List<ResOrderItemDTO> resOrderItemList = new ArrayList<>();
-        ResUserOrderDTO userDTO = new ResUserOrderDTO();
-
-        userDTO.setUsername(order.getUser().getUsername());
-
-        dto.setId(order.getId());
-        dto.setUser(userDTO);
-        dto.setTotalPrice(order.getTotalPrice());
-        dto.setCreatedAt(order.getCreatedAt());
-        dto.setStatus(order.getStatus());
-
-        for (OrderItem items : order.getItems()) {
-            addItems(items, resOrderItemList);
-        }
-
-        dto.setOrderItems(resOrderItemList);
     }
 
     private void addItems(OrderItem item, List<ResOrderItemDTO> resOrderItemList) {

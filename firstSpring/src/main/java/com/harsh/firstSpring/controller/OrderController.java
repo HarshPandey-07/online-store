@@ -1,15 +1,17 @@
 package com.harsh.firstSpring.controller;
 
-import com.harsh.firstSpring.entity.Order;
 import com.harsh.firstSpring.model.PageResponse;
 import com.harsh.firstSpring.model.order.OrderStats;
 import com.harsh.firstSpring.model.order.ReqOrderDTO;
-import com.harsh.firstSpring.model.order.ResOrderDTO;
+import com.harsh.firstSpring.model.order.OrderDetailDTO;
 import com.harsh.firstSpring.model.user.UserPrincipal;
 import com.harsh.firstSpring.service.OrderService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api")
@@ -21,7 +23,7 @@ public class OrderController {
     }
 
     @GetMapping("/admin/order")
-    public PageResponse<ResOrderDTO> getOrderAdmin(
+    public PageResponse<OrderDetailDTO> getOrderAdmin(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
@@ -29,7 +31,7 @@ public class OrderController {
     }
 
     @PostMapping("/user/order")
-    public ResOrderDTO placeOrderDirect(
+    public OrderDetailDTO placeOrderDirect(
             @AuthenticationPrincipal UserPrincipal userPrincipal,
             @RequestBody ReqOrderDTO orderDTO
     ) {
@@ -37,12 +39,12 @@ public class OrderController {
     }
 
     @PostMapping("/user/order/cart")
-    public ResOrderDTO placeOrderFromCart(@AuthenticationPrincipal UserPrincipal userPrincipal) {
+    public OrderDetailDTO placeOrderFromCart(@AuthenticationPrincipal UserPrincipal userPrincipal) {
         return orderService.placeOrderFromCart(userPrincipal);
     }
 
     @GetMapping("/user/order")
-    public PageResponse<ResOrderDTO> getOrder(
+    public PageResponse<OrderDetailDTO> getOrder(
             @AuthenticationPrincipal UserPrincipal userPrincipal,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
@@ -69,8 +71,10 @@ public class OrderController {
     }
 
     @GetMapping("/user/last-order")
-    public ResponseEntity<?> getLastOrder(@AuthenticationPrincipal UserPrincipal userPrincipal) {
-        return ResponseEntity.ok(orderService.getUserLastOrder(userPrincipal));
+    public ResponseEntity<OrderDetailDTO> getLastOrder(@AuthenticationPrincipal UserPrincipal userPrincipal) {
+        return orderService.getUserLastOrder(userPrincipal)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping("/admin/order/stats")
@@ -79,10 +83,7 @@ public class OrderController {
     }
 
     @GetMapping("/admin/last-order")
-    public PageResponse<ResOrderDTO> getAdminLastOrders(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "5") int size
-    ) {
-        return orderService.getAdminLastOrders(page, size);
+    public List<OrderDetailDTO> getAdminLastOrders() {
+        return orderService.getAdminLastOrders();
     }
 }

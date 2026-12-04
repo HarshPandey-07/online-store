@@ -12,12 +12,12 @@ import com.harsh.firstSpring.util.OrderStatus;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class OrderService {
@@ -34,7 +34,7 @@ public class OrderService {
     }
 
     @Transactional
-    public ResOrderDTO placeOrderDirect(UserPrincipal user, ReqOrderDTO request) {
+    public OrderDetailDTO placeOrderDirect(UserPrincipal user, ReqOrderDTO request) {
         Order order = new Order();
         order.setUser(user.getUser());
 
@@ -52,7 +52,7 @@ public class OrderService {
     }
 
     @Transactional
-    public ResOrderDTO placeOrderFromCart(UserPrincipal user) {
+    public OrderDetailDTO placeOrderFromCart(UserPrincipal user) {
         Cart cart = cartRepo.findByUser(user.getUser());
 
         if (cart == null || cart.getItems().isEmpty()) {
@@ -110,10 +110,10 @@ public class OrderService {
         orderItems.add(item);
     }
 
-    public PageResponse<ResOrderDTO> getOrders(UserPrincipal reqUser, int page, int size) {
+    public PageResponse<OrderDetailDTO> getOrders(UserPrincipal reqUser, int page, int size) {
         User user = reqUser.getUser();
         PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
-        Page<Order> order = orderRepo.findAllByUser(user, pageable);
+        Page<Order> order = orderRepo.findAllByUserId(user.getId(), pageable);
 
         return mapper.toPageDto(order);
     }
@@ -136,9 +136,9 @@ public class OrderService {
         return "Order removed";
     }
 
-    public PageResponse<ResOrderDTO> getOrdersAdmin(int page, int size) {
-        PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
-        Page<Order> order = orderRepo.findAll(pageable);
+    public PageResponse<OrderDetailDTO> getOrdersAdmin(int page, int size) {
+        PageRequest pageable = PageRequest.of(page, size);
+        Page<Order> order = orderRepo.findAllByOrderByCreatedAtDesc(pageable);
 
         return mapper.toPageDto(order);
     }
@@ -168,35 +168,31 @@ public class OrderService {
     }
 
     @Transactional
-    public ResOrderDTO getUserLastOrder(UserPrincipal userPrincipal) {
+    public Optional<OrderDetailDTO> getUserLastOrder(UserPrincipal userPrincipal) {
         Integer userId = userPrincipal.getUser().getId();
 
         return orderRepo.findTopByUserIdOrderByCreatedAtDesc(userId)
-                .map((order) -> {
-                    ResOrderDTO dto = new ResOrderDTO();
-                    mapper.mapResponseOrderDto(order, dto);
-                    return dto;
-                })
-                .orElse(new ResOrderDTO());
+                .map(mapper::toDto);
     }
 
     @Transactional
-    public PageResponse<ResOrderDTO> getAdminLastOrders(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
-        Page<Order> order = orderRepo.findAllByOrderByCreatedAtDesc(pageable);
+    public List<OrderDetailDTO> getAdminLastOrders() {
+        List<Order> order = orderRepo.findTop10ByOrderByCreatedAtDesc();
 
-        return mapper.toPageDto(order);
+        return mapper.toDtoList(order);
     }
 
     public OrderStats orderStats() {
-        OrderStats stats = new OrderStats();
+        OrderStats dto = new OrderStats();
+        OrderStatsProjection stats = orderRepo.getOrderDashboardStats();
 
-        stats.setOrders(orderRepo.count());
-        stats.setOrdersPending(orderRepo.countByStatus(OrderStatus.PENDING));
-        stats.setOrdersDelivered(orderRepo.countByStatus(OrderStatus.DELIVERED));
-        stats.setOrdersCanceled(orderRepo.countByStatus(OrderStatus.CANCELED));
+        dto.setOrders(stats.getTotalOrders());
+        dto.setOrdersPending(stats.getPendingOrders());
+        dto.setOrdersDelivered(stats.getDeliveredOrders());
+        dto.setOrdersCanceled(stats.getCancelledOrders());
+        dto.setTotalRevenue(stats.getTotalRevenue());
 
-        return stats;
+        return dto;
     }
 
 }
