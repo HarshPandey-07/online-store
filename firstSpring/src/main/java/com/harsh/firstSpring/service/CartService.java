@@ -81,7 +81,7 @@ public class CartService {
     }
 
     public CartDto<ResCartItemDto> viewCart(UserPrincipal userPrincipal) {
-        Cart cart = cartRepo.findByUser(userPrincipal.getUser());
+        Cart cart = getOrCreateCart(userPrincipal.getUser());
 
         CartDto<ResCartItemDto> dto = new CartDto<>();
         List<ResCartItemDto> itemDtoList = new ArrayList<>();

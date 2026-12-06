@@ -33,7 +33,7 @@ const Signup = () => {
       });
       const res = await req.text();
       if (req.ok) {
-        setResponse(res);
+        setResponse(res.username);
         fetchUser();
         navigate('/login');
       } else {

@@ -14,8 +14,8 @@ import java.util.List;
 @Setter
 @Entity
 @Table(name = "orders", indexes = {
-        @Index(name = "idx_orders_created_at", columnList = "create_at"),
-        @Index(name = "idx_orders_user_created", columnList = "user_id, create_at"),
+        @Index(name = "idx_orders_created_at", columnList = "created_at"),
+        @Index(name = "idx_orders_user_created", columnList = "user_id, created_at"),
         @Index(name = "idx_orders_status", columnList = "status")
 })
 public class Order {
@@ -38,7 +38,7 @@ public class Order {
     private List<OrderItem> items;
 
     @PrePersist
-    protected void createAt() {
+    protected void createdAt() {
         createdAt = LocalDateTime.now();
     }
 }

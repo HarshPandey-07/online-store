@@ -40,7 +40,7 @@ const Dashboard = () => {
       setOrder(data);
       const orderState = {};
 
-      data.content.forEach((item) => {
+      data.forEach((item) => {
         orderState[item.id] = item.status === 'DELIVERED' || item.status === 'CANCELED';
       });
 

@@ -74,7 +74,7 @@ public class OrderController {
     public ResponseEntity<OrderDetailDTO> getLastOrder(@AuthenticationPrincipal UserPrincipal userPrincipal) {
         return orderService.getUserLastOrder(userPrincipal)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElse(ResponseEntity.noContent().build());
     }
 
     @GetMapping("/admin/order/stats")

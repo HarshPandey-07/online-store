@@ -214,7 +214,7 @@ const Orders = () => {
               <div className="flex justify-between">
                 <div className="text-sm text-slate-300">
                   <p>{formatDate(item.createdAt)}</p>
-                  <p>{item.user.username}</p>
+                  <p>{item.username}</p>
                 </div>
                 <div className="flex justify-evenly align-middle">
                   <button
