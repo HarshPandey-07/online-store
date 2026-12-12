@@ -1,6 +1,7 @@
 package com.harsh.firstSpring.service;
 
 import com.harsh.firstSpring.model.PageResponse;
+import com.harsh.firstSpring.model.product.CategoryDTO;
 import com.harsh.firstSpring.model.product.ProductStats;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +17,7 @@ public interface ProductService {
     ResponseProductDTO viewProductSingle(int id);
     String deleteProduct(int id);
     ResponseProductDTO updateProduct(int id, RequestProductDTO product);
+    List<CategoryDTO> getAllCategories();
     String refillStocks(int id, int stocks);
     List<ResponseProductDTO> searchItems(String keyword);
     ProductStats productStats();

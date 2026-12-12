@@ -9,6 +9,7 @@ const Products = () => {
   const [error, setError] = useState(null);
   const [page, setPage] = useState(0);
   const [productVersion, setProductVersion] = useState(1); // To keep product list up-to-date I'm using this method, for now
+  const [categories, setCategories] = useState([]);
 
   const [isControlOpen, setIsControlOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState({});
@@ -41,6 +42,19 @@ const Products = () => {
         setLoading(false);
       }
     };
+
+    const getCategories = async () => {
+      const response = await fetch('/api/product/categories', {
+        credentials: 'include',
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setCategories(data);
+      }
+    };
+
+    getCategories();
     fetchData();
   }, [page, productVersion]);
 
@@ -83,6 +97,7 @@ const Products = () => {
         setIsControlOpen={setIsControlOpen}
         setProductVersion={setProductVersion}
         selectedProduct={selectedProduct}
+        categories={categories}
       />
 
       {!pageInfo || Object.keys(pageInfo).length === 0 ? (

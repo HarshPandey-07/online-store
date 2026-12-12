@@ -158,7 +158,7 @@ const Profile = () => {
                 <div className="flex justify-between">
                   <div className="text-sm text-slate-300">
                     <p>{formatDate(order.createdAt)}</p>
-                    <p>{order.user.username}</p>
+                    <p>{order.username}</p>
                   </div>
                 </div>
               </div>

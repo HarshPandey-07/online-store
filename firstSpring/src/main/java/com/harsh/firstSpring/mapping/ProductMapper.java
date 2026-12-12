@@ -27,8 +27,11 @@ public class ProductMapper {
         dto.setDescription(entity.getDescription());
         dto.setPrice(entity.getPrice());
         dto.setStock(entity.getStock());
-        if(entity.getCategory() != null)
+        if(entity.getCategory() != null) {
             dto.setCategoryName(entity.getCategory().getName());
+            dto.setCategoryId(entity.getCategory().getId());
+        }
+
         return dto;
     }
 

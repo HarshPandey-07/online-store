@@ -1,6 +1,7 @@
 package com.harsh.firstSpring.controller;
 
 import com.harsh.firstSpring.model.PageResponse;
+import com.harsh.firstSpring.model.product.CategoryDTO;
 import com.harsh.firstSpring.model.product.ProductStats;
 import org.springframework.web.bind.annotation.*;
 
@@ -46,6 +47,11 @@ public class MyController {
 	@PutMapping("/admin/product/{id}")
 	public ResponseProductDTO updateProduct(@PathVariable int id, @RequestBody RequestProductDTO product) {
 		return productService.updateProduct(id, product);
+	}
+
+	@GetMapping("/product/categories")
+	public List<CategoryDTO> getCategories() {
+		return productService.getAllCategories();
 	}
 
 	@PostMapping("/admin/product/refill/{id}")

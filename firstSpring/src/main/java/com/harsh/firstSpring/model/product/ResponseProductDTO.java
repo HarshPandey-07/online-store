@@ -11,5 +11,6 @@ public class ResponseProductDTO {
     private String description;
     private BigDecimal price;
     private String categoryName;
+    private Integer categoryId;
     private Integer stock;
 }

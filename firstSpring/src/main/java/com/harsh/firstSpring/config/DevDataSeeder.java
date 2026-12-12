@@ -61,7 +61,8 @@ public class DevDataSeeder implements CommandLineRunner {
         for (int i = 0; i < 5000; i++) {
             Product p = new Product();
             p.setName(faker.commerce().productName());
-            p.setPrice(BigDecimal.valueOf(random.nextDouble(100, 5000)));
+            p.setDescription(faker.commerce().brand() + " " + faker.commerce().department() + " " + faker.commerce().price() + " " + faker.commerce().vendor());
+            p.setPrice(BigDecimal.valueOf(Double.parseDouble(faker.commerce().price(100, 5000))));
             p.setStock(random.nextInt(0, 200));
             p.setCategory(categories.get(random.nextInt(categories.size())));
             products.add(p);

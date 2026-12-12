@@ -1,6 +1,7 @@
 package com.harsh.firstSpring.service;
 
 import com.harsh.firstSpring.model.PageResponse;
+import com.harsh.firstSpring.model.product.CategoryDTO;
 import com.harsh.firstSpring.model.product.ProductStats;
 import com.harsh.firstSpring.repository.OrderItemRepo;
 import org.springframework.data.domain.Page;
@@ -17,6 +18,7 @@ import com.harsh.firstSpring.repository.ProductRepo;
 
 import jakarta.transaction.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -92,6 +94,19 @@ public class ProductServiceImp implements ProductService {
         Product saved = productRepo.save(product);
 
         return mapper.toDTO(saved);
+    }
+
+    @Override
+    public List<CategoryDTO> getAllCategories() {
+        List<Category> categories = categoryRepo.findAll();
+        List<CategoryDTO> response = new ArrayList<>();
+
+        for (Category category : categories) {
+            CategoryDTO dto = new CategoryDTO(category.getId(), category.getName());
+            response.add(dto);
+        }
+
+        return response;
     }
 
     @Transactional

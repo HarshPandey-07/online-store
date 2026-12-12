@@ -1,14 +1,20 @@
 import { useState } from 'react';
 
-const ControlPanel = ({ isControlOpen, setIsControlOpen, setProductVersion, selectedProduct }) => {
+const ControlPanel = ({
+  isControlOpen,
+  setIsControlOpen,
+  setProductVersion,
+  selectedProduct,
+  categories,
+}) => {
   const [stocks, setStocks] = useState(0);
 
   const [productDetails, setProductDetails] = useState({
-    name: selectedProduct.name ?? '',
-    description: selectedProduct.description ?? '',
-    categoryId: String(selectedProduct.categoryId ?? ''),
-    price: selectedProduct.price ?? '',
-    stock: selectedProduct.stock ?? '',
+    name: selectedProduct.name,
+    description: selectedProduct.description,
+    categoryId: selectedProduct.categoryId,
+    price: selectedProduct.price,
+    stock: selectedProduct.stock,
   });
   const [disable, setDisable] = useState(false);
 
@@ -127,24 +133,11 @@ const ControlPanel = ({ isControlOpen, setIsControlOpen, setProductVersion, sele
               name="categoryId"
               className="border border-slate-700 outline-none focus:border-slate-400 p-2 rounded-lg"
             >
-              <option value="" disabled>
-                Select category
-              </option>
-              <option className="bg-black" value="1">
-                Electronics
-              </option>
-              <option className="bg-black" value="2">
-                Clothing
-              </option>
-              <option className="bg-black" value="3">
-                Books
-              </option>
-              <option className="bg-black" value="4">
-                Home & Kitchen
-              </option>
-              <option className="bg-black" value="5">
-                Sports
-              </option>
+              {categories.map((category) => (
+                <option key={category.id} className="bg-black" value={category.id}>
+                  {category.name}
+                </option>
+              ))}
             </select>
             <textarea
               onChange={(e) => {
