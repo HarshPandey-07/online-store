@@ -1,0 +1,4 @@
+# Database settings
+spring.datasource.url=DB_URL # Keeping it different from dev will keep regular database clean
+spring.datasource.username=DB_USERNAME
+spring.datasource.password=DB_PASSWORD

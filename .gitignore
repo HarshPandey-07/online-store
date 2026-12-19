@@ -32,8 +32,7 @@ build/
 .vscode/
 
 ### Application Properties ###
-application.properties
-application-dev.properties
+application-local.properties
 
 # Logs
 logs

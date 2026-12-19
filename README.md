@@ -70,20 +70,20 @@ A full-stack online store application built with React and Spring Boot, featurin
 
 ## To run the project 🚀
 
-### Configure `application.properties`
+### Configure `application-local.properties`
 
-- Sample already provided to `application.properties.example` in the `firstSpring/src/main/resources` location.
+- Sample already provided to `application-local.properties.example` in the `firstSpring/src/main/resources` location.
 
 ### Database configuration
 
 1. Create a database. example `online_store`.
-2. Configure db credentials in `application.properties`.
+2. Configure db credentials in `application-local.properties`.
 3. Run the Spring Boot application once to automatically create the required database tables, roles, categories and an admin account as configured in application.properties.
 
 ### To run with dev profile for backend
 
 ```bash
-./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local,dev
 ```
 
 ### Frontend
@@ -98,14 +98,14 @@ npm run dev
 
 Windows
 
-```bash
+```cmd
 cd firstSpring
-mvnw.cmd spring-boot:run
+mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=local
 ```
 
 MacOS/Linux
 
 ```bash
 cd firstSpring
-./mvnw spring-boot:run
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 ```
