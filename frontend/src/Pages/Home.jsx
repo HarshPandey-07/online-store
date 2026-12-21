@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { LuSearch } from 'react-icons/lu';
 import ProductCard from '../Components/ProductCard';
+import { fetchProductsUser, handleProductSearch } from '../service/productService';
 
 const Home = () => {
   const [products, setProducts] = useState([]);
@@ -16,25 +17,17 @@ const Home = () => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`/api/product?page=${page}&size=10`);
-        if (res.ok) {
-          const data = await res.json();
+        const { initialQty, productRes } = await fetchProductsUser(page);
 
-          const initialQty = {};
-          data.content.forEach((product) => {
-            initialQty[product.id] = 1;
-          });
+        setQuantities(initialQty);
 
-          setQuantities(initialQty);
-
-          setProducts(data.content);
-          setPageInfo({
-            page: data.page,
-            size: data.size,
-            totalElements: data.totalElements,
-            totalPages: data.totalPages,
-          });
-        }
+        setProducts(productRes.content);
+        setPageInfo({
+          page: productRes.page,
+          size: productRes.size,
+          totalElements: productRes.totalElements,
+          totalPages: productRes.totalPages,
+        });
       } catch (error) {
         setError(`Something went wrong ${error}`);
       } finally {
@@ -56,14 +49,7 @@ const Home = () => {
     if (!search.trim()) return;
 
     try {
-      const res = await fetch(`/api/product/search?keyword=${search}`);
-      if (!res.ok) {
-        console.log('Something went wrong: ', res.statusText);
-        return;
-      }
-      const data = await res.json();
-
-      setResults(data);
+      setResults(await handleProductSearch(search));
     } catch (error) {
       console.log('Error: ', error);
     }

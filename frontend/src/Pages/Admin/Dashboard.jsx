@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { useAuth } from '../../Context/AuthProvider';
+import { useAuth } from '../../Context/useAuth';
 import { formatINR, formatNumber } from '../../utils/formatters';
 
 const Dashboard = () => {

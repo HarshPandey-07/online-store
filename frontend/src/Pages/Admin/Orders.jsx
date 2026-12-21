@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../Context/AuthProvider';
+import { useAuth } from '../../Context/useAuth';
 import { formatINR } from '../../utils/formatters';
 
 const Orders = () => {

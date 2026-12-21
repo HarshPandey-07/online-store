@@ -1,50 +1,39 @@
-import { createContext, useContext, useEffect, useState } from 'react'
-
-const AuthContext = createContext();
+import { AuthContext } from './useAuth';
+import { useEffect, useState } from 'react';
 
 const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
 
-    const [user, setUser] = useState(null);
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const res = await fetch('/api/auth/me', {
+          credentials: 'include',
+        });
 
-    useEffect(() => {
-        const fetchUser = async () => {
-            try {
-                const res = await fetch('/api/auth/me', {
-                    credentials: 'include'
-                });
-
-                if (res.ok) {
-                    const data = await res.json();
-                    setUser(data);
-                } else {
-                    setUser(null);
-                }
-            } catch (error) {
-                console.log(`Something went wrong ${error}`);
-            }
-        };
-
-      fetchUser();
-    }, []);
-    
-
-    const login = (userData) => {
-        setUser(userData);
+        if (res.ok) {
+          const data = await res.json();
+          setUser(data);
+        } else {
+          setUser(null);
+        }
+      } catch (error) {
+        console.log(`Something went wrong ${error}`);
+      }
     };
 
-    const logout = () => {
-        setUser(null);
-    };
+    fetchUser();
+  }, []);
 
-    return (
-        <AuthContext value={{ user, setUser, login, logout }}>
-            {children}
-        </AuthContext>
-    )
-}
+  const login = (userData) => {
+    setUser(userData);
+  };
 
-export default AuthProvider
+  const logout = () => {
+    setUser(null);
+  };
 
-export function useAuth() {
-    return useContext(AuthContext);
-}
+  return <AuthContext value={{ user, setUser, login, logout }}>{children}</AuthContext>;
+};
+
+export default AuthProvider;

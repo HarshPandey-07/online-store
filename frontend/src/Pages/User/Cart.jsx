@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { formatINR } from '../../utils/formatters';
-import { useAuth } from '../../Context/AuthProvider';
+import { useAuth } from '../../Context/useAuth';
 
 const Cart = () => {
   const { user } = useAuth();

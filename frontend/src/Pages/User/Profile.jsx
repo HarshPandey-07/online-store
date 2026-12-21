@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useAuth } from '../../Context/AuthProvider';
+import { useAuth } from '../../Context/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { formatINR } from '../../utils/formatters';
 import { LuLogOut, LuPen, LuUser } from 'react-icons/lu';

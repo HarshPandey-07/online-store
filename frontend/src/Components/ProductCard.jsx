@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { useAuth } from '../Context/AuthProvider';
+import { useAuth } from '../Context/useAuth';
 import { formatINR } from '../utils/formatters';
 import { useNavigate } from 'react-router-dom';
+import { orderProduct } from '../service/cartService';
 
 const ProductCard = ({ products, quantities, setQuantities, isResult }) => {
   const { user } = useAuth();
@@ -31,26 +32,7 @@ const ProductCard = ({ products, quantities, setQuantities, isResult }) => {
     setIsDisable(true);
 
     try {
-      const res = await fetch('/api/cart', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          items: [
-            {
-              productId: product.id,
-              quantity: quantity,
-            },
-          ],
-        }),
-        credentials: 'include',
-      });
-
-      if (!res.ok) {
-        console.log('Something went wrong while sending order', res.status, res.statusText);
-        return;
-      }
-
-      console.log(await res.text());
+      await orderProduct(product.id, quantity);
     } catch (error) {
       console.log('Something went wrong', error);
     } finally {
