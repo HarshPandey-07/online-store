@@ -13,9 +13,12 @@ import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,6 +36,12 @@ public class OrderService {
         this.cartRepo = cartRepo;
     }
 
+    @Retryable(
+            includes = ObjectOptimisticLockingFailureException.class,
+            maxRetries = 3,
+            delayString = "50ms",
+            multiplier = 2.0
+    )
     @Transactional
     public OrderDetailDTO placeOrderDirect(UserPrincipal user, ReqOrderDTO request) {
         Order order = new Order();
@@ -51,9 +60,15 @@ public class OrderService {
         return mapper.toDto(order);
     }
 
+    @Retryable(
+            includes = ObjectOptimisticLockingFailureException.class,
+            maxRetries = 3,
+            delayString = "50ms",
+            multiplier = 2.0
+    )
     @Transactional
     public OrderDetailDTO placeOrderFromCart(UserPrincipal user) {
-        Cart cart = cartRepo.findByUser(user.getUser());
+        Cart cart = cartRepo.findByUserId(user.getUser().getId());
 
         if (cart == null || cart.getItems().isEmpty()) {
             throw new RuntimeException("Cart is empty");
@@ -62,9 +77,13 @@ public class OrderService {
         Order order = new Order();
         order.setUser(user.getUser());
 
-        List<OrderItem> orderItems = new ArrayList<>();
+        // Sort items by product ID to prevent lock ordering conflicts
+        List<CartItem> sortedItems = cart.getItems().stream()
+                .sorted(Comparator.comparing(item -> item.getProduct().getId()))
+                .toList();
 
-        for (CartItem cartItem : cart.getItems()) {
+        List<OrderItem> orderItems = new ArrayList<>();
+        for (CartItem cartItem : sortedItems) {
             mapItemCart(order, cartItem, orderItems);
         }
 
