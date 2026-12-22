@@ -100,12 +100,12 @@ Windows
 
 ```cmd
 cd firstSpring
-mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=local
+mvnw.cmd spring-boot:run
 ```
 
 MacOS/Linux
 
 ```bash
 cd firstSpring
-./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+./mvnw spring-boot:run
 ```
