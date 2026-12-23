@@ -1,9 +1,7 @@
 package com.harsh.firstSpring.repository;
 
 import com.harsh.firstSpring.entity.Order;
-import com.harsh.firstSpring.entity.User;
 import com.harsh.firstSpring.model.order.OrderStatsProjection;
-import com.harsh.firstSpring.util.OrderStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -34,7 +32,7 @@ public interface OrderRepo extends JpaRepository<Order, Integer> {
             COALESCE(SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END), 0) AS pendingOrders,
             COALESCE(SUM(CASE WHEN status = 'SHIPPED' THEN 1 ELSE 0 END), 0) AS shippedOrders,
             COALESCE(SUM(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END), 0) AS deliveredOrders,
-            COALESCE(SUM(CASE WHEN status = 'CANCELLED' THEN 1 ELSE 0 END), 0) AS cancelledOrders,
+            COALESCE(SUM(CASE WHEN status = 'CANCELED' THEN 1 ELSE 0 END), 0) AS cancelledOrders,
             COALESCE(SUM(CASE WHEN status = 'DELIVERED' THEN total_price ELSE 0 END), 0) AS totalRevenue
         FROM orders
         """, nativeQuery = true)
