@@ -3,6 +3,7 @@ import { useAuth } from '../../Context/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { formatINR } from '../../utils/formatters';
 import { LuLogOut, LuPen, LuUser } from 'react-icons/lu';
+import { apiClient } from '../../Service/apiClient';
 
 const Profile = () => {
   const [order, setOrder] = useState([]);
@@ -11,16 +12,12 @@ const Profile = () => {
 
   const handleLogout = async () => {
     try {
-      const res = await fetch('/api/auth/logout', {
+      await apiClient('/api/auth/logout', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
       });
 
-      if (res.ok) {
-        logout();
-        navigate('/');
-      }
+      logout();
+      navigate('/');
     } catch (error) {
       console.log('Something went wrong: ', error);
     }

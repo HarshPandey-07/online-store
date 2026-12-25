@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { LuSearch } from 'react-icons/lu';
 import ProductCard from '../Components/ProductCard';
-import { fetchProductsUser, handleProductSearch } from '../service/productService';
+import { fetchProductsUser, handleProductSearch } from '../Service/productService';
 
 const Home = () => {
   const [products, setProducts] = useState([]);

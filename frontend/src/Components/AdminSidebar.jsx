@@ -8,7 +8,7 @@ import {
   LuBookA,
   LuBox,
 } from 'react-icons/lu';
-import { apiClient } from '../service/apiClient';
+import { apiClient } from '../Service/apiClient';
 
 const AdminSidebar = ({ isSidebarOpen, setIsSidebarOpen }) => {
   const { logout } = useAuth();
@@ -16,7 +16,12 @@ const AdminSidebar = ({ isSidebarOpen, setIsSidebarOpen }) => {
 
   const handleLogout = async () => {
     try {
-      apiClient(logout, navigate);
+      await apiClient('/api/auth/logout', {
+        method: 'POST',
+      });
+
+      logout();
+      navigate('/');
     } catch (error) {
       console.error('Error: ', error);
     }

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../Context/useAuth';
 import { formatINR } from '../utils/formatters';
 import { useNavigate } from 'react-router-dom';
-import { orderProduct } from '../service/cartService';
+import { orderProduct } from '../Service/cartService';
 
 const ProductCard = ({ products, quantities, setQuantities, isResult }) => {
   const { user } = useAuth();
