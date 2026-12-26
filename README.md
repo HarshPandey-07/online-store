@@ -5,8 +5,6 @@
 [![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F.svg?style=flat&logo=springboot&logoColor=white)](https://spring.io)
 [![React](https://img.shields.io/badge/React-20232A.svg?style=flat&logo=react&logoColor=61DAFB)](https://react.dev)
 
-A Store for managing products with a dashboard and ordering system for users.
-
 A full-stack online store application built with React and Spring Boot, featuring user authentication, product management, and an admin dashboard.
 
 ## Screenshots 🖼️
@@ -68,25 +66,73 @@ A full-stack online store application built with React and Spring Boot, featurin
 - MySQL
 - Maven
 
+## Infrastructure/DevOps
+
+- Docker
+- Nginx
+
 ## To run the project 🚀
 
-### Configure `application-local.properties`
-
-- Sample already provided to `application-local.properties.example` in the `firstSpring/src/main/resources` location.
-
-### Database configuration
-
-1. Create a database. example `online_store`.
-2. Configure db credentials in `application-local.properties`.
-3. Run the Spring Boot application once to automatically create the required database tables, roles, categories and an admin account as configured in application.properties.
-
-### To run with dev profile for backend
-
 ```bash
-./mvnw spring-boot:run -Dspring-boot.run.profiles=local,dev
+git clone https://github.com/HarshPandey-07/online-store.git
+cd online-store
 ```
 
-### Frontend
+### Option 1: Run with Docker (Recommended)
+
+#### Prerequisites
+
+- Docker Desktop (Windows, macOS) or Docker Engine (Linux)
+
+#### Start the application
+
+Copy `.env.example` to `.env` and update your credentials.
+
+```bash
+docker compose up -d --build
+```
+
+> Once running, open **http://localhost** in your browser.
+
+#### Stop the application
+
+```bash
+docker compose down
+```
+
+---
+
+### Option 2: Run manually (Local development)
+
+#### Prerequisites
+
+- **Java 25**
+- **Node.js** (v18+ recommended) & **npm**
+- **MySQL**
+
+#### Database configuration
+
+1. Create a MySQL database (e.g., online_store).
+2. Copy `firstSpring/src/main/resources/application-local.properties.example` to `application-local.properties` and update your database credentials.
+3. Run the Spring Boot application once to automatically create the required database tables, roles, categories and an admin account as configured in application.properties.
+
+#### Start the Backend
+
+**Windows:**
+
+```cmd
+cd firstSpring
+mvnw.cmd spring-boot:run
+```
+
+**macOS/Linux:**
+
+```bash
+cd firstSpring
+./mvnw spring-boot:run
+```
+
+#### Start the Frontend
 
 ```bash
 cd frontend
@@ -94,18 +140,10 @@ npm install
 npm run dev
 ```
 
-### Backend
-
-Windows
-
-```cmd
-cd firstSpring
-mvnw.cmd spring-boot:run
-```
-
-MacOS/Linux
+**Optional for testing - Run with `dev` profile for backend (seeds 2,000-5,000 rows of sample data):**
 
 ```bash
-cd firstSpring
-./mvnw spring-boot:run
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local,dev
 ```
+
+> Once running, open **http://localhost:5173** in your browser.

@@ -1,0 +1,25 @@
+# Build outputs
+target/
+build/
+out/
+
+# Version control & IDE metadata
+.git/
+.gitignore
+.dockerignore
+.idea/
+.vscode/
+*.iml
+
+# Secrets & local environment overrides
+.env
+.env.*
+*.pem
+*.key
+src/main/resources/application-local.properties
+
+# Documentation & logs
+README.md
+*.log
+Dockerfile
+compose.yaml
