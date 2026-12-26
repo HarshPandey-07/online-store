@@ -1,11 +1,8 @@
 import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../Context/useAuth';
 import { LuEye, LuEyeClosed } from 'react-icons/lu';
 
 const Signup = () => {
-  const { fetchUser } = useAuth();
-
   const [userData, setUserData] = useState({
     username: '',
     password: '',
@@ -34,7 +31,6 @@ const Signup = () => {
       const res = await req.text();
       if (req.ok) {
         setResponse(res.username);
-        fetchUser();
         navigate('/login');
       } else {
         setResponse('Signup failed');
