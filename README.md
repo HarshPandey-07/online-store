@@ -113,7 +113,7 @@ docker compose down
 #### Database configuration
 
 1. Create a MySQL database (e.g., online_store).
-2. Copy `firstSpring/src/main/resources/application-local.properties.example` to `application-local.properties` and update your database credentials.
+2. Copy `backend/src/main/resources/application-local.properties.example` to `application-local.properties` and update your database credentials.
 3. Run the Spring Boot application once to automatically create the required database tables, roles, categories and an admin account as configured in application.properties.
 
 #### Start the Backend
@@ -121,14 +121,14 @@ docker compose down
 **Windows:**
 
 ```cmd
-cd firstSpring
+cd backend
 mvnw.cmd spring-boot:run
 ```
 
 **macOS/Linux:**
 
 ```bash
-cd firstSpring
+cd backend
 ./mvnw spring-boot:run
 ```
 
