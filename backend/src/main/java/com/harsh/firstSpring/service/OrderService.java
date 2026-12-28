@@ -45,7 +45,7 @@ public class OrderService {
     @Transactional
     public OrderDetailDTO placeOrderDirect(UserPrincipal user, ReqOrderDTO request) {
         Order order = new Order();
-        order.setUser(user.getUser());
+        order.setUser(user.user());
 
         List<OrderItem> orderItems = new ArrayList<>();
 
@@ -68,14 +68,14 @@ public class OrderService {
     )
     @Transactional
     public OrderDetailDTO placeOrderFromCart(UserPrincipal user) {
-        Cart cart = cartRepo.findByUserId(user.getUser().getId());
+        Cart cart = cartRepo.findByUserId(user.user().getId());
 
         if (cart == null || cart.getItems().isEmpty()) {
             throw new RuntimeException("Cart is empty");
         }
 
         Order order = new Order();
-        order.setUser(user.getUser());
+        order.setUser(user.user());
 
         // Sort items by product ID to prevent lock ordering conflicts
         List<CartItem> sortedItems = cart.getItems().stream()
@@ -130,7 +130,7 @@ public class OrderService {
     }
 
     public PageResponse<OrderDetailDTO> getOrders(UserPrincipal reqUser, int page, int size) {
-        User user = reqUser.getUser();
+        User user = reqUser.user();
         PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<Order> order = orderRepo.findAllByUserId(user.getId(), pageable);
 
@@ -139,7 +139,7 @@ public class OrderService {
 
     @Transactional
     public String removeOrder(UserPrincipal userPrincipal, Integer orderId) {
-        User user = userPrincipal.getUser();
+        User user = userPrincipal.user();
         Order order = orderRepo.findById(orderId)
                 .orElseThrow(() -> new RuntimeException("Order not found"));
 
@@ -188,7 +188,7 @@ public class OrderService {
 
     @Transactional
     public Optional<OrderDetailDTO> getUserLastOrder(UserPrincipal userPrincipal) {
-        Integer userId = userPrincipal.getUser().getId();
+        Integer userId = userPrincipal.user().getId();
 
         return orderRepo.findTopByUserIdOrderByCreatedAtDesc(userId)
                 .map(mapper::toDto);

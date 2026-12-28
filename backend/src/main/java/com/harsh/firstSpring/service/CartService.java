@@ -29,7 +29,7 @@ public class CartService {
 
     @Transactional
     public String addToCart(UserPrincipal userPrincipal, CartDto<CartItemDto> request) {
-        User user = userPrincipal.getUser();
+        User user = userPrincipal.user();
         Cart cart = getOrCreateCart(user);
 
         for (CartItemDto dto : request.getItems()) {
@@ -81,7 +81,7 @@ public class CartService {
     }
 
     public CartDto<ResCartItemDto> viewCart(UserPrincipal userPrincipal) {
-        Cart cart = getOrCreateCart(userPrincipal.getUser());
+        Cart cart = getOrCreateCart(userPrincipal.user());
 
         CartDto<ResCartItemDto> dto = new CartDto<>();
         List<ResCartItemDto> itemDtoList = new ArrayList<>();
@@ -107,7 +107,7 @@ public class CartService {
         if(quantity <= 0)
             throw new RuntimeException("Quantity must be greater than 0");
 
-        Cart cart = cartRepo.findByUserId(user.getUser().getId());
+        Cart cart = cartRepo.findByUserId(user.user().getId());
 
         CartItem cartItem = cart.getItems().stream()
                 .filter(item -> item.getProduct().getId().equals(productId))
@@ -120,7 +120,7 @@ public class CartService {
 
     @Transactional
     public void clearCart(UserPrincipal user) {
-        Cart cart = cartRepo.findByUserId(user.getUser().getId());
+        Cart cart = cartRepo.findByUserId(user.user().getId());
 
         if (cart == null)
             return;

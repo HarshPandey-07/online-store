@@ -7,7 +7,7 @@ const Login = () => {
   const { setUser } = useAuth();
 
   const [userData, setUserData] = useState({
-    username: '',
+    email: '',
     password: '',
   });
 
@@ -64,14 +64,14 @@ const Login = () => {
           </p>
         </div>
         <div className="flex flex-col mt-6">
-          <p className="text-sm tracking-tighter text-slate-400 mb-0.5">Username</p>
+          <p className="text-sm tracking-tighter text-slate-400 mb-0.5">Email</p>
           <input
             onChange={(e) => {
               handleChange(e);
             }}
             type="text"
-            name="username"
-            placeholder="Enter username"
+            name="email"
+            placeholder="Enter email"
             className="bg-[#252836] outline-none border border-slate-700 p-2  transition-all duration-200 hover:-translate-0.5 caret-purple-600 focus:border-purple-500"
           />
           <p className="mt-2 text-sm tracking-tighter text-slate-400 mb-0.5">Password</p>

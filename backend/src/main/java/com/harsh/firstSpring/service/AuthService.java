@@ -67,7 +67,7 @@ public class AuthService {
     public UserResDTO login(LoginDTO dto, HttpServletRequest request) {
         Authentication auth = authManger.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        dto.getUsername(),
+                        dto.getEmail(),
                         dto.getPassword()
                 )
         );
@@ -87,8 +87,8 @@ public class AuthService {
                 .orElse("user");
 
         UserResDTO response = new UserResDTO();
-        response.setUsername(dto.getUsername());
-        response.setEmail(userPrincipal.getEmail());
+        response.setUsername(userPrincipal.getDisplayName());
+        response.setEmail(dto.getEmail());
         response.setRole(role);
 
         return response;
@@ -101,15 +101,15 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
 
-        res.setUsername(userPrincipal.getUsername());
+        res.setUsername(userPrincipal.getDisplayName());
         res.setRole(userPrincipal.getRole().replace("ROLE_", "").toLowerCase());
-        res.setEmail(userPrincipal.getEmail());
+        res.setEmail(userPrincipal.getUsername());
         return res;
     }
 
     @Transactional
     public UserResDTO changeRole(UserUpdateDTO userDTO) {
-        User user = userRepo.findByUsername(userDTO.getUsername());
+        User user = userRepo.findByEmail(userDTO.getEmail());
 
         if (user == null)
             throw new UserNotFoundException("Cannot find user!");
@@ -129,7 +129,7 @@ public class AuthService {
 
     @Transactional
     public String changeUsername(UserPrincipal userPrincipal, ChangeUsernameDTO dto) {
-        User entity = userPrincipal.getUser();
+        User entity = userPrincipal.user();
 
         if (dto.getUsername() != null && !dto.getUsername().isBlank())
             entity.setUsername(dto.getUsername());
@@ -139,7 +139,7 @@ public class AuthService {
 
     @Transactional
     public UserResDTO changeEmail(UserPrincipal userPrincipal, ChangeEmailDTO dto) {
-        User entity = userPrincipal.getUser();
+        User entity = userPrincipal.user();
 
         if (dto.getEmail() == null || dto.getEmail().isBlank())
             throw new IllegalArgumentException("Email cannot be empty");
@@ -159,7 +159,7 @@ public class AuthService {
 
     @Transactional
     public String changePassword(UserPrincipal userPrincipal, ChangePasswordDTO dto) {
-        User entity = userPrincipal.getUser();
+        User entity = userPrincipal.user();
 
         if (!passwordEncoder.matches(dto.getOldPassword(), entity.getPassword()))
             return "Incorrect old password!";
