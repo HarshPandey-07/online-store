@@ -47,7 +47,7 @@ const ProductCard = ({ products, quantities, setQuantities, isResult }) => {
   };
 
   return products?.length === 0 ? (
-    <i>No products yet!</i>
+    <i className="text-muted text-sm">No products yet!</i>
   ) : (
     products.map(
       (product) =>
@@ -55,22 +55,12 @@ const ProductCard = ({ products, quantities, setQuantities, isResult }) => {
           <React.Fragment key={product.id}>
             {/* Overlay on screen to redirect users to login screen */}
             {overlay && (
-              <div
-                className={
-                  'backdrop-blur-md bg-black/40 flex item-center justify-center fixed inset-0 z-10'
-                }
-              >
-                <div
-                  className={
-                    'my-auto bg-slate-700 rounded-2xl h-52 w-96 p-8 flex flex-col justify-center gap-10'
-                  }
-                >
-                  <p className={'text-slate-200 text-lg'}>Login to continue!</p>
-                  <div className={'flex justify-center gap-2'}>
+              <div className="bg-ink/40 flex items-center justify-center fixed inset-0 z-50 px-4">
+                <div className="bg-card border border-line rounded-xl w-full max-w-sm p-6 shadow-lg flex flex-col justify-center gap-6">
+                  <p className="text-ink text-lg font-semibold text-center">Login to continue!</p>
+                  <div className="flex justify-center gap-3">
                     <button
-                      className={
-                        'bg-amber-500 h-12 w-full rounded cursor-pointer hover:bg-amber-400 active:bg-amber-600'
-                      }
+                      className="bg-brand hover:bg-brand-hover text-inverse font-medium h-10 w-full rounded-md cursor-pointer transition-colors"
                       onClick={() => {
                         navigate('/login');
                       }}
@@ -78,9 +68,7 @@ const ProductCard = ({ products, quantities, setQuantities, isResult }) => {
                       Login
                     </button>
                     <button
-                      className={
-                        'bg-rose-500 h-12 w-full rounded cursor-pointer hover:bg-rose-400 active:bg-rose-600'
-                      }
+                      className="bg-page hover:bg-line/60 text-ink border border-line font-medium h-10 w-full rounded-md cursor-pointer transition-colors"
                       onClick={() => {
                         setIsDisable(false);
                         setOverlay(false);
@@ -92,53 +80,72 @@ const ProductCard = ({ products, quantities, setQuantities, isResult }) => {
                 </div>
               </div>
             )}
-            <div className="min-h-52 w-64 bg-slate-700 flex flex-col justify-end text-white rounded-xl shadow-lg p-4">
-              <h2 className="text-lg font-bold mb-2">{product.name}</h2>
-              <p className="text-sm text-gray-300">{product.description}</p>
-              <p className="font-light">{formatINR(product.price)}</p>
-              <p className="text-xs text-gray-400">Category: {product.categoryName}</p>
-              <p
-                className={`text-xs font-extralight' ${product.stock < 25 ? 'text-red-400' : 'text-green-400'}`}
-              >
-                {product.stock}
-              </p>
-              <div className="flex items-center gap-2 mb-2">
-                <button
-                  onClick={() =>
-                    updateQuantity(product.id, quantities[product.id] - 1, product.stock)
-                  }
-                  className="bg-slate-600 px-3 rounded hover:bg-slate-500"
-                >
-                  -
-                </button>
 
-                <input
-                  type="number"
-                  value={quantities[product.id] || 1}
-                  min={1}
-                  max={product.stock}
-                  onChange={(e) => updateQuantity(product.id, e.target.value, product.stock)}
-                  className="w-16 text-center bg-slate-800 rounded outline-none no-spinner"
-                />
+            <div className="w-64 bg-card border border-line text-ink rounded-xl shadow-sm hover:shadow-md transition-shadow p-4 flex flex-col justify-between gap-4">
+              {/* Product Details */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-muted bg-page border border-line px-2 py-0.5 rounded-full truncate">
+                    {product.categoryName}
+                  </span>
+                  <span
+                    className={`text-xs font-medium ${
+                      product.stock < 25 ? 'text-red-600' : 'text-emerald-600'
+                    }`}
+                  >
+                    {product.stock} in stock
+                  </span>
+                </div>
+
+                <h2 className="text-base font-bold text-ink pt-1 line-clamp-1">{product.name}</h2>
+                <p className="text-sm text-muted line-clamp-2">{product.description}</p>
+                <p className="text-lg font-bold text-ink pt-1">{formatINR(product.price)}</p>
+              </div>
+
+              {/* Quantity & Action */}
+              <div className="space-y-2.5 pt-2 border-t border-line">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-muted">Qty</span>
+                  <div className="flex items-center border border-line rounded-md bg-page">
+                    <button
+                      onClick={() =>
+                        updateQuantity(product.id, quantities[product.id] - 1, product.stock)
+                      }
+                      className="px-2.5 py-1 text-ink font-medium hover:bg-line/50 rounded-l-md cursor-pointer transition-colors"
+                    >
+                      -
+                    </button>
+
+                    <input
+                      type="number"
+                      value={quantities[product.id] || 1}
+                      min={1}
+                      max={product.stock}
+                      onChange={(e) => updateQuantity(product.id, e.target.value, product.stock)}
+                      className="w-12 text-center text-sm font-medium text-ink bg-transparent outline-none no-spinner"
+                    />
+
+                    <button
+                      onClick={() =>
+                        updateQuantity(product.id, quantities[product.id] + 1, product.stock)
+                      }
+                      className="px-2.5 py-1 text-ink font-medium hover:bg-line/50 rounded-r-md cursor-pointer transition-colors"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
 
                 <button
-                  onClick={() =>
-                    updateQuantity(product.id, quantities[product.id] + 1, product.stock)
-                  }
-                  className="bg-slate-600 px-3 rounded hover:bg-slate-500"
+                  disabled={isDisable}
+                  onClick={() => {
+                    handleOrder(product, quantities[product.id]);
+                  }}
+                  className="w-full py-2 bg-brand hover:bg-brand-hover text-inverse text-sm font-medium rounded-md cursor-pointer transition-colors disabled:opacity-50 disabled:pointer-events-none"
                 >
-                  +
+                  {isDisable ? 'Processing....' : 'Add to cart'}
                 </button>
               </div>
-              <button
-                disabled={isDisable}
-                onClick={() => {
-                  handleOrder(product, quantities[product.id]);
-                }}
-                className="bg-sky-700 rounded cursor-pointer active:bg-sky-800 disabled:grayscale transition hover:-translate-0.5 disabled:translate-0"
-              >
-                {isDisable ? 'Processing....' : 'Add to cart'}
-              </button>
             </div>
           </React.Fragment>
         )

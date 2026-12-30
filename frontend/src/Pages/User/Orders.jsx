@@ -69,9 +69,6 @@ const Orders = () => {
       month: 'long',
       day: 'numeric',
       year: 'numeric',
-      // hour: '2-digit',
-      // minute: '2-digit',
-      // hour12: true
     });
     return displayDate;
   };
@@ -93,83 +90,120 @@ const Orders = () => {
   };
 
   return (
-    <div className="md:mx-12 min-h-[calc(100dvh-86px)] bg-[#1c1e29] border-x border-x-slate-700">
-      {!loading && Object.keys(pageInfo).length === 0 ? (
-        <i>No items</i>
-      ) : (
-        <div className="h-fit w-full bg-black border-b border-b-slate-700 p-1 pl-2 flex justify-between">
-          <p>
-            {pageInfo.page + 1}-{pageInfo.totalPages} of {pageInfo.totalElements} results, and size
-            of {pageInfo.size}
-          </p>
-          <div>
-            <button
-              onClick={pageBackward}
-              className={`h-fit w-fit px-4 tracking-wider text-blue-500 cursor-pointer hover:underline ${page === 0 ? 'hidden' : ''}`}
-            >
-              Previous
-            </button>
-            <button
-              onClick={pageForward}
-              className={`h-fit w-fit px-4 tracking-wider text-blue-500 cursor-pointer hover:underline ${pageInfo.totalPages === page + 1 ? 'hidden' : ''}`}
-            >
-              Next
-            </button>
-          </div>
-        </div>
-      )}
-      <div className="w-full flex flex-wrap content-start justify-center gap-6 p-6">
-        <div className="h-fit w-full">
-          <h2 className="text-4xl text-sky-400">My Orders</h2>
-        </div>
-        {loading ? (
-          <div className="loader"></div>
-        ) : error ? (
-          <p>{error}</p>
-        ) : order.length === 0 ? (
-          <i>No orders yet!</i>
+    <div className="space-y-6">
+      {/* Header Bar & Pagination */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card border border-line rounded-xl p-4 sm:p-6">
+        <h2 className="text-2xl font-bold tracking-tight text-ink">My Orders</h2>
+
+        {!loading && Object.keys(pageInfo).length === 0 ? (
+          <i className="text-sm text-muted">No items</i>
         ) : (
-          order.map((item) => (
+          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4 text-sm text-muted">
+            <p>
+              {pageInfo.page + 1}-{pageInfo.totalPages} of {pageInfo.totalElements} results, and
+              size of {pageInfo.size}
+            </p>
+            <div className="flex gap-2">
+              <button
+                onClick={pageBackward}
+                className={`px-3 py-1.5 rounded-md border border-line bg-page text-brand font-medium cursor-pointer hover:bg-line/50 ${page === 0 ? 'hidden' : ''}`}
+              >
+                Previous
+              </button>
+              <button
+                onClick={pageForward}
+                className={`px-3 py-1.5 rounded-md border border-line bg-page text-brand font-medium cursor-pointer hover:bg-line/50 ${pageInfo.totalPages === page + 1 ? 'hidden' : ''}`}
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Orders Grid */}
+      {loading ? (
+        <div className="flex justify-center py-20">
+          <div className="loader"></div>
+        </div>
+      ) : error ? (
+        <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg text-sm">
+          {error}
+        </div>
+      ) : order.length === 0 ? (
+        <div className="bg-card border border-line rounded-xl p-12 text-center">
+          <p className="text-muted text-sm">No orders yet!</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {order.map((item) => (
             <div
               key={item.id}
-              className="h-fit min-w-64 bg-slate-700 text-white rounded-xl shadow-lg p-4 hover:scale-105 transition cursor-pointer space-y-2"
+              className="bg-card border border-line text-ink rounded-xl shadow-sm p-5 flex flex-col justify-between gap-4"
             >
-              <div className="flex justify-between align-middle">
-                <p className="text-slate-400 text-xs tracking-tight">ID:{item.id}</p>
+              {/* Top Row: Order ID & Cancel Button */}
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-line">
+                <div>
+                  <span className="text-xs font-medium text-muted">Order ID: #{item.id}</span>
+                  <p className="text-xs text-muted mt-0.5">
+                    {formatDate(item.createdAt)} · {item.username}
+                  </p>
+                </div>
+
                 <button
                   disabled={isCompleted[item.id]}
                   onClick={() => {
                     handleDelete(item.id);
                   }}
-                  className={`p-0.5 px-2 bg-red-500 rounded-2xl hover:ring-2 active:ring-red-500 cursor-pointer transition ${isCompleted[item.id] && 'hidden'}`}
+                  className={`px-3 py-1 rounded-md border border-red-200 bg-red-50 text-red-600 text-xs font-medium hover:bg-red-100 cursor-pointer transition-colors ${isCompleted[item.id] ? 'hidden' : ''}`}
                 >
-                  Cancel
+                  Cancel Order
                 </button>
               </div>
-              <h3 className="text-center text-2xl">Products</h3>
-              <div className="border bg-slate-600 min-h-28 flex flex-col justify-center align-middle gap-2">
-                {item.orderItems?.map((i) => (
-                  <div key={i.id} className="flex justify-center align-middle text-center gap-2">
-                    <p className="text-xl tracking-wider">{i.product}</p>
-                    <p className="text-slate-300 text-sm tracking-tighter">{i.quantity}</p>
-                    <p className="text-slate-300 text-sm tracking-tighter">
-                      {formatINR(i.priceAtPurchased)}
-                    </p>
-                  </div>
-                ))}
+
+              {/* Order Items List */}
+              <div>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted mb-2">
+                  Products
+                </h3>
+                <div className="bg-page border border-line rounded-lg p-3 space-y-2">
+                  {item.orderItems?.map((i) => (
+                    <div key={i.id} className="flex items-center justify-between text-sm gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-medium text-ink truncate">{i.product}</span>
+                        <span className="text-xs text-muted shrink-0">× {i.quantity}</span>
+                      </div>
+                      <span className="font-medium text-ink shrink-0">
+                        {formatINR(i.priceAtPurchased)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="text-right text-lg text-slate-300">
-                <p>Total price - {formatINR(item.totalPrice)}</p>
-                <p>Status - {item.status}</p>
-              </div>
-              <div className="text-sm text-slate-300">
-                <p>{formatDate(item.createdAt)}</p>
-                <p>{item.username}</p>
+
+              {/* Bottom Row: Status Badge & Total Price */}
+              <div className="flex items-center justify-between pt-3 border-t border-line">
+                <span
+                  className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                    item.status === 'DELIVERED'
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : item.status === 'CANCELED'
+                        ? 'bg-red-50 text-red-700 border border-red-200'
+                        : 'bg-blue-50 text-brand border border-blue-200'
+                  }`}
+                >
+                  {item.status}
+                </span>
+
+                <p className="text-sm text-muted">
+                  Total:{' '}
+                  <span className="text-base font-bold text-ink">{formatINR(item.totalPrice)}</span>
+                </p>
               </div>
             </div>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

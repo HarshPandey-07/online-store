@@ -90,7 +90,7 @@ const Products = () => {
   };
 
   return (
-    <div className={`md:mx-12 min-h-[calc(100dvh-86px)] border-x bg-[#1c1e29] border-slate-700`}>
+    <div className="space-y-6">
       <ControlPanel
         key={selectedProduct.id}
         isControlOpen={isControlOpen}
@@ -100,110 +100,140 @@ const Products = () => {
         categories={categories}
       />
 
-      {!pageInfo || Object.keys(pageInfo).length === 0 ? (
-        <i>No items</i>
-      ) : (
-        <div className="h-fit w-full bg-black border-b border-b-slate-700 p-1 pl-2 flex justify-between">
-          <p>
-            {pageInfo.page + 1}-{pageInfo.totalPages} of {pageInfo.totalElements} results, and size
-            of {pageInfo.size}
-          </p>
-          <div>
-            <button
-              onClick={pageBackward}
-              className={`h-fit w-fit px-4 tracking-wider text-blue-500 cursor-pointer hover:underline ${page === 0 ? 'hidden' : ''}`}
-            >
-              Previous
-            </button>
-            <button
-              onClick={pageForward}
-              className={`h-fit w-fit px-4 tracking-wider text-blue-500 cursor-pointer hover:underline ${pageInfo.totalPages === page + 1 ? 'hidden' : ''}`}
-            >
-              Next
-            </button>
+      {/* Top Bar: Pagination + Search */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card border border-line rounded-xl p-4">
+        {/* Pagination */}
+        {!pageInfo || Object.keys(pageInfo).length === 0 ? (
+          <i className="text-sm text-muted">No items</i>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between sm:justify-start gap-4 text-sm text-muted">
+            <p>
+              {pageInfo.page + 1}-{pageInfo.totalPages} of {pageInfo.totalElements} results, and
+              size of {pageInfo.size}
+            </p>
+            <div className="flex gap-2">
+              <button
+                onClick={pageBackward}
+                className={`px-3 py-1.5 rounded-md border border-line bg-page text-brand font-medium cursor-pointer hover:bg-line/50 ${page === 0 ? 'hidden' : ''}`}
+              >
+                Previous
+              </button>
+              <button
+                onClick={pageForward}
+                className={`px-3 py-1.5 rounded-md border border-line bg-page text-brand font-medium cursor-pointer hover:bg-line/50 ${pageInfo.totalPages === page + 1 ? 'hidden' : ''}`}
+              >
+                Next
+              </button>
+            </div>
           </div>
-        </div>
-      )}
-      <div className="w-full h-10 text-center flex justify-center align-middle mt-1">
-        <div className="border border-slate-500 flex focus:border-sky-500 shadow-2xl shadow-gray-500 text-lg">
+        )}
+
+        {/* Search */}
+        <div className="flex w-full sm:w-auto">
           <input
             onChange={(e) => {
               setSearch({ ...search, [e.target.name]: e.target.value });
             }}
             type="search"
             name="keyword"
-            placeholder="Search"
-            className="flex-1 outline-none border-r border-slate-500 text-slate-200 py-0.5 px-2 caret-sky-300"
+            placeholder="Search products..."
+            className="flex-1 sm:w-64 bg-page border border-line rounded-l-md text-ink placeholder:text-muted py-1.5 px-3 text-sm outline-none focus:border-brand"
           />
           <button
             onClick={() => {
               handleSearch();
             }}
-            className="px-2 cursor-pointer transition hover:bg-blue-950 active:bg-sky-800"
+            className="px-3.5 py-1.5 bg-brand hover:bg-brand-hover text-inverse rounded-r-md cursor-pointer transition-colors flex items-center justify-center"
           >
-            <LuSearch />
+            <LuSearch className="text-lg" />
           </button>
         </div>
       </div>
-      <div className="w-full flex flex-wrap justify-center gap-6 p-2">
+
+      {/* Products Grid */}
+      <div className="w-full flex flex-wrap justify-center gap-6">
         {loading ? (
           <div className="loader"></div>
         ) : error ? (
-          <p>{error}</p>
+          <p className="text-red-600 text-sm">{error}</p>
         ) : results.length !== 0 ? (
           results.map((product) => (
             <div
               key={product?.id}
-              className="h-52 w-64 bg-slate-700 relative flex flex-col justify-end text-white rounded-xl shadow-lg p-4"
+              className="w-64 bg-card border border-line text-ink rounded-xl shadow-sm hover:shadow-md transition-shadow p-4 flex flex-col justify-between gap-3"
             >
-              <div className="absolute top-0 right-0 flex gap-2 p-3">
-                <div
-                  onClick={() => {
-                    openControl(product);
-                  }}
-                  className="p-1 h-fit w-8 text-center rounded-full cursor-pointer transition hover:bg-slate-400"
-                >
-                  <LuEllipsisVertical />
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-muted bg-page border border-line px-2 py-0.5 rounded-full truncate">
+                    {product?.categoryName}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      openControl(product);
+                    }}
+                    aria-label="Edit product"
+                    className="p-1.5 rounded-md text-muted hover:text-ink hover:bg-page cursor-pointer transition-colors"
+                  >
+                    <LuEllipsisVertical className="text-base" />
+                  </button>
                 </div>
+
+                <h2 className="text-base font-bold text-ink pt-1 line-clamp-1">{product?.name}</h2>
+                <p className="text-sm text-muted line-clamp-2">{product?.description}</p>
               </div>
-              <h2 className="text-lg font-bold mb-2">{product?.name}</h2>
-              <p className="text-sm text-gray-300">{product?.description}</p>
-              <p className="font-light">₹{product?.price}</p>
-              <p className="text-xs text-gray-400">Category: {product?.categoryName}</p>
-              <p
-                className={`text-xs font-light' ${product?.stock < 25 ? 'text-red-400' : 'text-green-400'}`}
-              >
-                {product?.stock}
-              </p>
+
+              <div className="flex items-center justify-between pt-3 border-t border-line">
+                <p className="text-base font-bold text-ink">₹{product?.price}</p>
+                <p
+                  className={`text-xs font-medium ${
+                    product?.stock < 25 ? 'text-red-600' : 'text-emerald-600'
+                  }`}
+                >
+                  {product?.stock} in stock
+                </p>
+              </div>
             </div>
           ))
         ) : products.length === 0 ? (
-          <i>No products yet!</i>
+          <i className="text-muted text-sm">No products yet!</i>
         ) : (
           products.map((product) => (
             <div
               key={product?.id}
-              className="h-52 w-64 bg-slate-700 relative flex flex-col justify-end text-white rounded-xl shadow-lg p-4"
+              className="w-64 bg-card border border-line text-ink rounded-xl shadow-sm hover:shadow-md transition-shadow p-4 flex flex-col justify-between gap-3"
             >
-              <div className="absolute top-0 right-0 flex gap-2 p-3">
-                <div
-                  onClick={() => {
-                    openControl(product);
-                  }}
-                  className="p-1 h-fit w-8 text-center rounded-full cursor-pointer transition hover:bg-slate-400"
-                >
-                  <LuEllipsisVertical />
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-muted bg-page border border-line px-2 py-0.5 rounded-full truncate">
+                    {product?.categoryName}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      openControl(product);
+                    }}
+                    aria-label="Edit product"
+                    className="p-1.5 rounded-md text-muted hover:text-ink hover:bg-page cursor-pointer transition-colors"
+                  >
+                    <LuEllipsisVertical className="text-base" />
+                  </button>
                 </div>
+
+                <h2 className="text-base font-bold text-ink pt-1 line-clamp-1">{product?.name}</h2>
+                <p className="text-sm text-muted line-clamp-2">{product?.description}</p>
               </div>
-              <h2 className="text-lg font-bold mb-2">{product?.name}</h2>
-              <p className="text-sm text-gray-300">{product?.description}</p>
-              <p className="font-light">₹{product?.price}</p>
-              <p className="text-xs text-gray-400">Category: {product?.categoryName}</p>
-              <p
-                className={`text-xs font-light' ${product?.stock < 25 ? 'text-red-400' : 'text-green-400'}`}
-              >
-                {product?.stock}
-              </p>
+
+              <div className="flex items-center justify-between pt-3 border-t border-line">
+                <p className="text-base font-bold text-ink">₹{product?.price}</p>
+                <p
+                  className={`text-xs font-medium ${
+                    product?.stock < 25 ? 'text-red-600' : 'text-emerald-600'
+                  }`}
+                >
+                  {product?.stock} in stock
+                </p>
+              </div>
             </div>
           ))
         )}

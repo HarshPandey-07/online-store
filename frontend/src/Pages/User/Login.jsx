@@ -50,21 +50,26 @@ const Login = () => {
   };
 
   return (
-    <div className="h-[calc(100dvh-56px)] md:mx-12 border-x border-x-slate-700 flex justify-center align-middle">
-      <div className="h-2/3 min-w-1/4 p-5 my-auto border border-slate-700 bg-[#1c1e29] flex justify-center align-middle flex-col">
-        <div className="flex">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tighter">Login</h1>
-            <p className="text-sm mt-1 font-light text-slate-300">Welcome back!</p>
-          </div>
+    <div className="w-full bg-card border border-line rounded-xl shadow-sm p-6 sm:p-8 flex flex-col">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-ink">Login</h1>
+          <p className="text-sm mt-1 text-muted">Welcome back!</p>
+        </div>
+        {response && (
           <p
-            className={`ml-auto mt-2 font-light ${response === 'Login failed' ? 'text-red-500' : 'text-green-500'}`}
+            className={`text-sm font-medium mt-1 ${
+              response === 'Login failed' ? 'text-red-600' : 'text-emerald-600'
+            }`}
           >
             {response}
           </p>
-        </div>
-        <div className="flex flex-col mt-6">
-          <p className="text-sm tracking-tighter text-slate-400 mb-0.5">Email</p>
+        )}
+      </div>
+
+      <div className="flex flex-col mt-6 space-y-4">
+        <div>
+          <label className="block text-sm font-medium text-ink mb-1">Email</label>
           <input
             onChange={(e) => {
               handleChange(e);
@@ -72,10 +77,13 @@ const Login = () => {
             type="text"
             name="email"
             placeholder="Enter email"
-            className="bg-[#252836] outline-none border border-slate-700 p-2  transition-all duration-200 hover:-translate-0.5 caret-purple-600 focus:border-purple-500"
+            className="w-full bg-page text-ink placeholder:text-muted text-sm rounded-md outline-none border border-line px-3 py-2 transition-colors focus:border-brand"
           />
-          <p className="mt-2 text-sm tracking-tighter text-slate-400 mb-0.5">Password</p>
-          <div className="bg-[#252836] flex justify-between border border-slate-700 p-2 transition-all duration-200 hover:-translate-0.5 caret-purple-600 focus-within:border-purple-500">
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-ink mb-1">Password</label>
+          <div className="w-full bg-page flex items-center justify-between rounded-md border border-line px-3 py-2 transition-colors focus-within:border-brand">
             <input
               onChange={(e) => {
                 handleChange(e);
@@ -83,36 +91,40 @@ const Login = () => {
               type={eye ? 'text' : 'password'}
               name="password"
               placeholder="Enter password"
-              className="outline-none"
+              className="w-full bg-transparent text-ink placeholder:text-muted text-sm outline-none"
             />
             <button
+              type="button"
               onClick={() => {
                 toggleEye();
               }}
+              className="text-muted hover:text-ink pl-2 cursor-pointer"
             >
               {eye ? <LuEye /> : <LuEyeClosed />}
             </button>
           </div>
-          <p className="text-right text-sm tracking-tight text-blue-500 mt-2 cursor-pointer hover:underline">
+          <p className="text-right text-xs font-medium text-brand mt-1.5 cursor-pointer hover:underline">
             Forgot password?
           </p>
         </div>
-        <button
-          disabled={disable}
-          onClick={(e) => {
-            handleLogin(e);
-          }}
-          className={`mt-auto mx-auto border border-slate-700 bg-gray-600 h-fit w-full px-4 py-1 cursor-pointer hover:bg-slate-800 hover:-translate-0.5 transition-all duration-200 active:translate-0 ${disable ? 'bg-white' : ''}`}
-        >
-          Login
-        </button>
-        <p className="mt-4 text-slate-300 text-center">
-          Not have an account ?{' '}
-          <NavLink to={'/sign-up'} className="text-blue-500 hover:underline">
-            Sign up
-          </NavLink>
-        </p>
       </div>
+
+      <button
+        disabled={disable}
+        onClick={(e) => {
+          handleLogin(e);
+        }}
+        className="mt-6 w-full bg-brand hover:bg-brand-hover text-inverse text-sm font-medium py-2.5 px-4 rounded-md cursor-pointer transition-colors disabled:opacity-50 disabled:pointer-events-none"
+      >
+        {disable ? 'Logging in...' : 'Login'}
+      </button>
+
+      <p className="mt-5 text-sm text-muted text-center">
+        Don&apos;t have an account?{' '}
+        <NavLink to={'/sign-up'} className="text-brand font-medium hover:underline">
+          Sign up
+        </NavLink>
+      </p>
     </div>
   );
 };

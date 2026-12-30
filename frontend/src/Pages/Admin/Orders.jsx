@@ -126,112 +126,149 @@ const Orders = () => {
 
   if (user === null) {
     return (
-      <div className="flex flex-col m-20 text-center">
-        <div className="space-y-5">
-          <p className="text-xl text-rose-500 tracking-wide">
-            User not logged in <span className="text-slate-400">Please login first</span>
-          </p>
-          <button
-            onClick={() => {
-              navigate('/login');
-            }}
-            className="text-lg bg-emerald-600 p-2 rounded-xl w-fit"
-          >
-            Login
-          </button>
-        </div>
+      <div className="bg-card border border-line rounded-xl p-12 text-center max-w-md mx-auto my-12 space-y-4">
+        <p className="text-lg font-semibold text-red-600">
+          User not logged in{' '}
+          <span className="block text-sm font-normal text-muted mt-1">Please login first</span>
+        </p>
+        <button
+          onClick={() => {
+            navigate('/login');
+          }}
+          className="px-5 py-2 rounded-md bg-brand hover:bg-brand-hover text-inverse text-sm font-medium cursor-pointer transition-colors"
+        >
+          Login
+        </button>
       </div>
     );
   }
+
   return (
-    <div className="md:mx-12 min-h-[calc(100dvh-86px)] px-2 bg-[#1c1e29] border-x border-x-slate-700">
-      {!pageInfo || Object.keys(pageInfo).length === 0 ? (
-        <i>No items</i>
-      ) : (
-        <div className="h-fit w-full border-b border-b-slate-700 p-1 pl-2 flex justify-between">
-          <p>
-            {pageInfo.page + 1}-{pageInfo.totalPages} of {pageInfo.totalElements} results, and size
-            of {pageInfo.size}
-          </p>
-          <div>
-            <button
-              onClick={pageBackward}
-              className={`h-fit w-fit px-4 tracking-wider text-blue-500 cursor-pointer hover:underline ${page === 0 ? 'hidden' : ''}`}
-            >
-              Previous
-            </button>
-            <button
-              onClick={pageForward}
-              className={`h-fit w-fit px-4 tracking-wider text-blue-500 cursor-pointer hover:underline ${pageInfo.totalPages === page + 1 ? 'hidden' : ''}`}
-            >
-              Next
-            </button>
-          </div>
+    <div className="space-y-6">
+      {/* Header Bar & Pagination */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card border border-line rounded-xl p-4 sm:p-6">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight text-ink">Manage Orders</h2>
+          <p className="text-xs text-muted mt-0.5">Review, fulfill, or cancel customer orders</p>
         </div>
-      )}
-      <div className="h-fit w-full">
-        <h2 className="text-4xl text-sky-400 m-2">Orders</h2>
-      </div>
-      <div className="w-full flex flex-wrap content-start justify-center gap-6 p-6">
-        {order.length === 0 ? (
-          <i>No orders yet!</i>
+
+        {!pageInfo || Object.keys(pageInfo).length === 0 ? (
+          <i className="text-sm text-muted">No items</i>
         ) : (
-          order.map((item) => (
+          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4 text-sm text-muted">
+            <p>
+              {pageInfo.page + 1}-{pageInfo.totalPages} of {pageInfo.totalElements} results, and
+              size of {pageInfo.size}
+            </p>
+            <div className="flex gap-2">
+              <button
+                onClick={pageBackward}
+                className={`px-3 py-1.5 rounded-md border border-line bg-page text-brand font-medium cursor-pointer hover:bg-line/50 ${page === 0 ? 'hidden' : ''}`}
+              >
+                Previous
+              </button>
+              <button
+                onClick={pageForward}
+                className={`px-3 py-1.5 rounded-md border border-line bg-page text-brand font-medium cursor-pointer hover:bg-line/50 ${pageInfo.totalPages === page + 1 ? 'hidden' : ''}`}
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Orders Grid */}
+      {order.length === 0 ? (
+        <div className="bg-card border border-line rounded-xl p-12 text-center">
+          <p className="text-muted text-sm">No orders yet!</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {order.map((item) => (
             <div
               key={item.id}
-              className="h-fit min-w-54 bg-slate-700 text-white rounded-xl shadow-lg p-4 space-y-2"
+              className="bg-card border border-line text-ink rounded-xl shadow-sm p-5 flex flex-col justify-between gap-4"
             >
-              <div className="flex justify-between align-middle">
-                <p className="text-slate-400 text-xs tracking-tight">ID:{item.id}</p>
+              {/* Top Row: ID & Cancel Button */}
+              <div className="flex items-start justify-between gap-2 pb-3 border-b border-line">
+                <div>
+                  <span className="text-xs font-medium text-muted">Order ID: #{item.id}</span>
+                  <p className="text-xs text-muted mt-0.5">
+                    {formatDate(item.createdAt)} · {item.username}
+                  </p>
+                </div>
+
                 <button
                   disabled={isCompleted[item.id]}
                   onClick={() => {
                     handleCancel(item.id);
                   }}
-                  className={`p-0.5 px-2 bg-red-500 rounded-2xl hover:ring-2 active:ring-red-500 cursor-pointer transition ${isCompleted[item.id] && 'hidden'}`}
+                  className={`px-3 py-1 rounded-md border border-red-200 bg-red-50 text-red-600 text-xs font-medium hover:bg-red-100 cursor-pointer transition-colors ${isCompleted[item.id] && 'hidden'}`}
                 >
                   Cancel
                 </button>
               </div>
-              <h3 className="text-center text-2xl">Products</h3>
-              <div className="border bg-slate-600 min-h-18 flex flex-col justify-center align-middle gap-2">
-                {item.orderItems.map((i) => (
-                  <div key={i.id} className="flex justify-center align-middle text-center gap-2">
-                    <p className="text-xl tracking-wider">{i.product}</p>
-                    <p className="text-slate-300 text-sm tracking-tighter">{i.quantity}</p>
-                    <p className="text-slate-300 text-sm tracking-tighter">
-                      {formatINR(i.priceAtPurchased)}
-                    </p>
-                  </div>
-                ))}
-              </div>
-              <div className="text-right text-slate-300">
-                <p>Total price - {formatINR(item.totalPrice)}</p>
-                <p className={`${!isCompleted[item.id] && 'text-sky-400'}`}>
-                  Status - {item.status}
-                </p>
-              </div>
-              <div className="flex justify-between">
-                <div className="text-sm text-slate-300">
-                  <p>{formatDate(item.createdAt)}</p>
-                  <p>{item.username}</p>
+
+              {/* Products List */}
+              <div>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted mb-2">
+                  Products
+                </h3>
+                <div className="bg-page border border-line rounded-lg p-3 space-y-2">
+                  {item.orderItems.map((i) => (
+                    <div key={i.id} className="flex items-center justify-between text-sm gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-medium text-ink truncate">{i.product}</span>
+                        <span className="text-xs text-muted shrink-0">× {i.quantity}</span>
+                      </div>
+                      <span className="font-medium text-ink shrink-0">
+                        {formatINR(i.priceAtPurchased)}
+                      </span>
+                    </div>
+                  ))}
                 </div>
-                <div className="flex justify-evenly align-middle">
+              </div>
+
+              {/* Bottom Row: Status, Total Price, & Delivered Action */}
+              <div className="space-y-3 pt-3 border-t border-line">
+                <div className="flex items-center justify-between">
+                  <span
+                    className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                      item.status === 'DELIVERED'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : item.status === 'CANCELED'
+                          ? 'bg-red-50 text-red-700 border border-red-200'
+                          : 'bg-blue-50 text-brand border border-blue-200'
+                    }`}
+                  >
+                    {item.status}
+                  </span>
+
+                  <p className="text-sm text-muted">
+                    Total:{' '}
+                    <span className="text-base font-bold text-ink">
+                      {formatINR(item.totalPrice)}
+                    </span>
+                  </p>
+                </div>
+
+                {!isCompleted[item.id] && (
                   <button
                     disabled={isCompleted[item.id]}
                     onClick={() => {
                       handleDelivered(item.id);
                     }}
-                    className={`p-0.5 px-2 bg-green-500 rounded-2xl hover:ring-2 active:ring-green-500 cursor-pointer transition ${isCompleted[item.id] && 'hidden'}`}
+                    className="w-full py-2 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer transition-colors"
                   >
-                    Delivered
+                    Mark as Delivered
                   </button>
-                </div>
+                )}
               </div>
             </div>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

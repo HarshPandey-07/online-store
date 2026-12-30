@@ -1,8 +1,31 @@
-body {
-  /* height: 100dvh; */
-  background-color: #16171d;
-  color: #fff;
-  font-family: Roboto, 'Helvetica Neue', sans-serif;
-  /* margin-inline: 4%; */
-  /* border-inline: 1px solid rgb(45, 45, 45); */
+/* Using tailwind css */
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Backgrounds */
+  --color-page: #f9fafb;
+  --color-card: #ffffff;
+
+  /* Text & Foreground */
+  --color-ink: #111827;
+  --color-muted: #4b5563;
+  --color-inverse: #ffffff;
+
+  /* Brand & Actions */
+  --color-brand: #2563eb;
+  --color-brand-hover: #1d4ed8;
+
+  /* Borders */
+  --color-line: #e5e7eb;
+}
+
+/* Apply base page defaults globally */
+@layer base {
+  body {
+    font-family: var(--fonts-sans);
+    background-color: var(--color-page);
+    color: var(--color-ink);
+  }
 }

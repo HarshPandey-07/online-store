@@ -18,9 +18,7 @@ const Home = () => {
       setLoading(true);
       try {
         const { initialQty, productRes } = await fetchProductsUser(page);
-
         setQuantities(initialQty);
-
         setProducts(productRes.content);
         setPageInfo({
           page: productRes.page,
@@ -29,7 +27,7 @@ const Home = () => {
           totalPages: productRes.totalPages,
         });
       } catch (error) {
-        setError(`Something went wrong ${error}`);
+        setError(`Something went wrong: ${error.message || error}`);
       } finally {
         setLoading(false);
       }
@@ -39,93 +37,98 @@ const Home = () => {
   }, [page]);
 
   const pageForward = () => {
-    if (pageInfo.totalPages > page) setPage(page + 1);
+    if (pageInfo.totalPages > page + 1) setPage(page + 1);
   };
+
   const pageBackward = () => {
     if (page !== 0) setPage(page - 1);
   };
 
-  const handleSearch = async () => {
-    if (!search.trim()) return;
-
+  const handleSearch = async (e) => {
+    e?.preventDefault();
+    if (!search.trim()) {
+      setResults([]);
+      return;
+    }
     try {
       setResults(await handleProductSearch(search));
     } catch (error) {
-      console.log('Error: ', error);
+      console.error('Error: ', error);
     }
   };
 
   return (
-    <div className={`md:mx-12 min-h-[calc(100dvh-86px)] border-x bg-[#1c1e29] border-slate-700`}>
-      {/* Pagination */}
-      {!pageInfo || Object.keys(pageInfo).length === 0 ? (
-        <i>No items</i>
-      ) : (
-        <div className="h-fit w-full bg-black border-b border-b-slate-700 p-1 pl-2 flex justify-between">
-          <p>
-            {pageInfo.page + 1}-{pageInfo.totalPages} of {pageInfo.totalElements} results, and size
-            of {pageInfo.size}
-          </p>
-          <div>
-            <button
-              onClick={pageBackward}
-              className={`h-fit w-fit px-4 tracking-wider text-blue-500 cursor-pointer hover:underline ${page === 0 ? 'hidden' : ''}`}
-            >
-              Previous
-            </button>
-            <button
-              onClick={pageForward}
-              className={`h-fit w-fit px-4 tracking-wider text-blue-500 cursor-pointer hover:underline ${pageInfo.totalPages === page + 1 ? 'hidden' : ''}`}
-            >
-              Next
-            </button>
-          </div>
-        </div>
-      )}
-      {/* Search */}
-      <div className="w-full h-10 text-center flex justify-center align-middle mt-1">
-        <div className="flex shadow-2xl shadow-gray-500 text-lg">
+    <div className="space-y-6">
+      {/* Top Bar: Search + Pagination */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card border border-line rounded-lg p-4">
+        {/* Search Form */}
+        <form onSubmit={handleSearch} className="flex w-full sm:max-w-md">
           <input
+            value={search}
             onChange={(e) => {
               setSearch(e.target.value);
+              if (e.target.value === '') setResults([]);
             }}
             type="search"
             name="search"
-            placeholder="Search"
-            className="flex-1 outline-none border border-slate-500 text-slate-200 py-0.5 px-2 caret-sky-300 focus:border-sky-500"
+            placeholder="Search products..."
+            className="flex-1 bg-page border border-line rounded-l-md px-3 py-2 text-sm text-ink placeholder:text-muted focus:outline-none focus:border-brand"
           />
           <button
-            onClick={() => {
-              handleSearch();
-            }}
-            className="px-2 cursor-pointer border-y border-r border-slate-500 transition hover:bg-blue-950 active:bg-sky-800"
+            type="submit"
+            className="bg-brand hover:bg-brand-hover text-inverse px-4 py-2 rounded-r-md transition-colors cursor-pointer flex items-center justify-center"
           >
-            <LuSearch />
+            <LuSearch className="text-lg" />
           </button>
-        </div>
-      </div>
-      {/* Products (HomePage and Search) */}
-      <div className="w-full flex flex-wrap justify-center gap-6 p-2">
-        {loading ? (
-          <div className="loader"></div>
-        ) : error ? (
-          <p>{error}</p>
-        ) : results.length !== 0 ? (
-          <ProductCard
-            products={results}
-            quantities={quantities}
-            setQuantities={setQuantities}
-            isResult={true}
-          />
-        ) : (
-          <ProductCard
-            products={products}
-            quantities={quantities}
-            setQuantities={setQuantities}
-            isResult={false}
-          />
+        </form>
+
+        {/* Pagination Controls */}
+        {pageInfo && Object.keys(pageInfo).length > 0 && (
+          <div className="flex items-center justify-between sm:justify-end gap-4 text-sm text-muted">
+            <span>
+              Page <strong className="text-ink">{pageInfo.page + 1}</strong> of{' '}
+              <strong className="text-ink">{pageInfo.totalPages}</strong> ({pageInfo.totalElements}{' '}
+              items)
+            </span>
+            <div className="flex gap-2">
+              <button
+                onClick={pageBackward}
+                disabled={page === 0}
+                className="px-3 py-1.5 rounded-md border border-line bg-page text-ink font-medium hover:bg-line/50 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+              >
+                Previous
+              </button>
+              <button
+                onClick={pageForward}
+                disabled={pageInfo.totalPages <= page + 1}
+                className="px-3 py-1.5 rounded-md border border-line bg-page text-ink font-medium hover:bg-line/50 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+              >
+                Next
+              </button>
+            </div>
+          </div>
         )}
       </div>
+
+      {/* Products Grid */}
+      {loading ? (
+        <div className="flex justify-center py-20">
+          <div className="loader"></div>
+        </div>
+      ) : error ? (
+        <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg text-sm">
+          {error}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          <ProductCard
+            products={results.length !== 0 ? results : products}
+            quantities={quantities}
+            setQuantities={setQuantities}
+            isResult={results.length !== 0}
+          />
+        </div>
+      )}
     </div>
   );
 };

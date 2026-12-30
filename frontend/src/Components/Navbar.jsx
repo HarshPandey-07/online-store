@@ -10,81 +10,78 @@ import {
   LuPackage,
 } from 'react-icons/lu';
 
-const Navbar = ({ setIsSidebarOpen }) => {
+const Navbar = ({ setIsSidebarOpen = () => {} }) => {
   const { user } = useAuth();
 
+  const navLinkClass = ({ isActive }) =>
+    `flex items-center gap-1.5 text-sm font-medium transition-colors duration-200 ${
+      isActive ? 'text-brand' : 'text-muted hover:text-ink'
+    }`;
+
   return (
-    <div className="h-14 w-full z-10 flex bg-[#16171d] border-b border-b-gray-700 p-3 text-lg sticky top-0">
-      <div className="flex md:gap-4 gap-2">
-        <div
-          onClick={() => {
-            setIsSidebarOpen((prev) => !prev);
-          }}
-          className={`transition-all duration-200 hover:text-slate-400 cursor-pointer ${user === null || user?.role !== 'admin' ? 'hidden' : ''}`}
-        >
-          <span className="tracking-widest text-2xl">
-            <LuPanelLeft />
-          </span>
+    <header className="sticky top-0 z-40 h-16 w-full bg-card border-b border-line">
+      <div className="h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        {/* Left: Sidebar Toggle & Brand */}
+        <div className="flex items-center gap-3">
+          {user?.role === 'admin' && (
+            <button
+              type="button"
+              onClick={() => setIsSidebarOpen((prev) => !prev)}
+              aria-label="Toggle admin sidebar"
+              className="p-1.5 rounded-md text-muted hover:text-ink hover:bg-page transition-colors cursor-pointer"
+            >
+              <LuPanelLeft className="text-xl" />
+            </button>
+          )}
+
+          <NavLink
+            to="/"
+            className="text-xl font-bold tracking-tight text-ink hover:text-brand transition-colors"
+          >
+            StackShop
+          </NavLink>
         </div>
-        <NavLink
-          to={'/'}
-          className="transition-all text-xl duration-200 hover:text-slate-400 cursor-pointer"
-        >
-          Store
-        </NavLink>
+
+        {/* Right: Navigation Links */}
+        <nav className="flex items-center gap-4 sm:gap-6">
+          <NavLink to="/" className={navLinkClass}>
+            <LuHouse className="text-base" />
+            <span className="hidden sm:inline">Home</span>
+          </NavLink>
+
+          {!user ? (
+            <>
+              <NavLink to="/login" className={navLinkClass}>
+                <LuLogIn className="text-base" />
+                <span>Login</span>
+              </NavLink>
+              <NavLink
+                to="/sign-up"
+                className="flex items-center gap-1.5 text-sm font-medium bg-brand hover:bg-brand-hover text-inverse px-3.5 py-1.5 rounded-md transition-colors"
+              >
+                <LuUserPlus className="text-base" />
+                <span>Sign up</span>
+              </NavLink>
+            </>
+          ) : (
+            <>
+              <NavLink to="/cart" className={navLinkClass}>
+                <LuShoppingCart className="text-base" />
+                <span className="hidden sm:inline">Cart</span>
+              </NavLink>
+              <NavLink to="/orders" className={navLinkClass}>
+                <LuPackage className="text-base" />
+                <span className="hidden sm:inline">Orders</span>
+              </NavLink>
+              <NavLink to="/user/profile" className={navLinkClass}>
+                <LuSettings2 className="text-base" />
+                <span>{user?.username}</span>
+              </NavLink>
+            </>
+          )}
+        </nav>
       </div>
-      <div className="flex md:gap-4 gap-1 ml-auto">
-        <NavLink
-          to="/"
-          className={({ isActive }) =>
-            `flex gap-1 transition-all duration-200 hover:text-slate-400 cursor-pointer ${isActive ? 'text-sky-400' : ''}`
-          }
-        >
-          Home <LuHouse className="mt-1" />
-        </NavLink>
-        <NavLink
-          to="/login"
-          className={({ isActive }) =>
-            `flex gap-1 transition-all duration-200 hover:text-slate-400 cursor-pointer ${user !== null ? 'hidden' : ''} ${isActive ? 'text-sky-400' : ''}`
-          }
-        >
-          Login <LuLogIn className="mt-1" />
-        </NavLink>
-        <NavLink
-          to="/sign-up"
-          className={({ isActive }) =>
-            `flex gap-1 transition-all duration-200 hover:text-slate-400 cursor-pointer ${user !== null ? 'hidden' : ''} ${isActive ? 'text-sky-400' : ''}`
-          }
-        >
-          Sign-up <LuUserPlus className="mt-1" />
-        </NavLink>
-        <NavLink
-          to="/user/profile"
-          className={({ isActive }) =>
-            `flex gap-1 transition-all duration-200 hover:text-slate-400 cursor-pointer ${user === null ? 'hidden' : ''} ${isActive ? 'text-sky-400' : ''}`
-          }
-        >
-          {user?.username}
-          <LuSettings2 className="mt-1" />
-        </NavLink>
-        <NavLink
-          to="/cart"
-          className={({ isActive }) =>
-            `flex gap-1 transition-all duration-200 hover:text-slate-400 cursor-pointer ${user === null ? 'hidden' : ''} ${isActive ? 'text-sky-400' : ''}`
-          }
-        >
-          Cart <LuShoppingCart className="mt-1" />
-        </NavLink>
-        <NavLink
-          to="/orders"
-          className={({ isActive }) =>
-            `flex gap-1 transition-all duration-200 hover:text-slate-400 cursor-pointer ${user === null ? 'hidden' : ''} ${isActive ? 'text-sky-400' : ''}`
-          }
-        >
-          Orders <LuPackage className="mt-1" />
-        </NavLink>
-      </div>
-    </div>
+    </header>
   );
 };
 

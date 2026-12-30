@@ -25,29 +25,12 @@ const Dashboard = () => {
     user: 0,
   });
 
+  const [orderVersion, setOrderVersion] = useState(0);
+
   const { user } = useAuth();
 
-  const fetchAdminLastOrder = async () => {
-    try {
-      const res = await fetch(`/api/admin/last-order`, {
-        credentials: 'include',
-      });
-      if (!res.ok) {
-        console.log('Something went wrong');
-        return;
-      }
-      const data = await res.json();
-      setOrder(data);
-      const orderState = {};
-
-      data.forEach((item) => {
-        orderState[item.id] = item.status === 'DELIVERED' || item.status === 'CANCELED';
-      });
-
-      setIsCompleted(orderState);
-    } catch (error) {
-      console.log('Something went wrong: ', error);
-    }
+  const updateOrderVersion = () => {
+    setOrderVersion((prev) => prev + 1);
   };
 
   const formatDate = (date) => {
@@ -83,7 +66,7 @@ const Dashboard = () => {
         ...prev,
         [id]: true,
       }));
-      fetchAdminLastOrder();
+      updateOrderVersion();
     } catch (error) {
       console.log('Something went wrong: ', error);
       setIsCompleted((prev) => ({
@@ -112,7 +95,7 @@ const Dashboard = () => {
         ...prev,
         [id]: true,
       }));
-      fetchAdminLastOrder();
+      updateOrderVersion();
     } catch (error) {
       console.log('Something went wrong: ', error);
       setIsCompleted((prev) => ({
@@ -123,198 +106,228 @@ const Dashboard = () => {
   };
 
   useEffect(() => {
-    const loadStats = async () => {
-      try {
-        const res = await fetch('/api/admin/order/stats', {
-          credentials: 'include',
-        });
+    const loadDashboard = async () => {
+      await Promise.all([
+        fetch('/api/admin/order/stats', { credentials: 'include' })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => data && setOrderStats(data))
+          .catch((err) => console.log('Something went wrong: ', err)),
 
-        if (!res.ok) {
-          console.log('Something went wrong: ', res.statusText);
-          return;
-        }
+        fetch('/api/admin/product/stats', { credentials: 'include' })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => data && setProductStats(data))
+          .catch((err) => console.log('Something went wrong: ', err)),
 
-        const data = await res.json();
-        setOrderStats(data);
-      } catch (error) {
-        console.log('Something went wrong: ', error);
-      }
+        fetch('/api/auth/admin/stats', { credentials: 'include' })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => data && setUserStats(data))
+          .catch((err) => console.log('Something went wrong: ', err)),
 
-      try {
-        const res = await fetch('/api/admin/product/stats', {
-          credentials: 'include',
-        });
-
-        if (!res.ok) {
-          console.log('Something went wrong: ', res.statusText);
-          return;
-        }
-
-        const data = await res.json();
-        setProductStats(data);
-      } catch (error) {
-        console.log('Something went wrong: ', error);
-      }
-
-      try {
-        const res = await fetch('/api/auth/admin/stats', {
-          credentials: 'include',
-        });
-
-        if (!res.ok) {
-          console.log('Something went wrong: ', res.statusText);
-          return;
-        }
-
-        const data = await res.json();
-        setUserStats(data);
-      } catch (error) {
-        console.log('Something went wrong: ', error);
-      }
+        fetch('/api/admin/last-order', { credentials: 'include' })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            if (!data) return;
+            setOrder(data);
+            const orderState = {};
+            data.forEach((item) => {
+              orderState[item.id] = item.status === 'DELIVERED' || item.status === 'CANCELED';
+            });
+            setIsCompleted(orderState);
+          })
+          .catch((err) => console.log('Something went wrong: ', err)),
+      ]);
     };
-    loadStats();
-    fetchAdminLastOrder();
-  }, []);
+
+    loadDashboard();
+  }, [orderVersion]);
 
   if (user?.role !== 'admin') return;
 
   return (
-    <div className="md:h-[calc(100dvh-86px)] md:mx-12 border-x border-x-slate-700 flex flex-col">
-      <div className="md:flex flex-2">
-        <div className="p-4 flex-1 bg-[#16171d]">
-          <div className="flex flex-col justify-between align-middle md:space-y-3">
+    <div className="space-y-6">
+      {/* Top KPI Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Products & Categories Card */}
+        <div className="bg-card border border-line rounded-xl shadow-sm p-5 flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between">
             <div>
-              <p className="text-xl">Admin</p>
-              <p className="text-slate-400">Statistics</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted">Products</p>
+              <p className="text-3xl font-bold text-ink mt-1">
+                {formatNumber(productStats.products)}
+              </p>
             </div>
-            <div className="border-t border-slate-700 mb-2"></div>
-            <div className="md:flex justify-evenly align-middle mt-4">
-              <div className="p-4 border-y border-slate-700">
-                <div className="bg-emerald-600 md:py-2 text-center rounded">
-                  <p className="text-lg tracking-wider">Products</p>
-                  <p className="text-2xl font-bold">{formatNumber(productStats.products)}</p>
-                  <p className="text-2xl font-bold"></p>
-                </div>
-                <div className="mt-2 text-center rounded">
-                  <p className="text-sm text-slate-400 tracking-wider">Categories</p>
-                  <p className="text-lg font-bold">{formatNumber(productStats.categories)}</p>
-                  <p className="text-lg font-bold"></p>
-                </div>
-                <div className="border-t border-slate-700 my-2"></div>
-                <div className="bg-amber-600 md:py-2 text-center rounded">
-                  <p className="text-lg tracking-wider">Users</p>
-                  <p className="text-2xl font-bold">{formatNumber(userStats.totalUser)}</p>
-                  <p className="text-2xl font-bold"></p>
-                </div>
-                <div className="flex justify-center mt-2 gap-2 text-center">
-                  <div>
-                    <p className="text-sm text-slate-400 tracking-wider">Admins</p>
-                    <p className="text-lg font-bold">{formatNumber(userStats.admin)}</p>
-                    <p className="text-lg font-bold"></p>
-                  </div>
+            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Catalog
+            </span>
+          </div>
 
-                  <div className="border-r border-slate-700 mx-2"></div>
-                  <div>
-                    <p className="text-sm text-slate-400 tracking-wider">Users</p>
-                    <p className="text-lg font-bold">{formatNumber(userStats.user)}</p>
-                    <p className="text-lg font-bold"></p>
-                  </div>
-                </div>
-              </div>
-              <div className="md:w-52 p-4 border-x border-slate-700">
-                <div className="bg-blue-600 md:w-44 py-2 text-center rounded">
-                  <p className="text-lg tracking-wider">Orders</p>
-                  <p className="text-2xl font-bold">{formatNumber(orderStats.orders)}</p>
-                </div>
-                <div className="flex flex-col mt-2 gap-2 text-center">
-                  <p className="text-sm text-slate-400 tracking-wider">Pending</p>
-                  <p className="text-lg font-bold">{formatNumber(orderStats.ordersPending)}</p>
-                  <div className="border-t border-slate-700 mb-2"></div>
+          <div className="pt-3 border-t border-line flex items-center justify-between text-sm">
+            <span className="text-muted">Categories</span>
+            <span className="font-semibold text-ink">{formatNumber(productStats.categories)}</span>
+          </div>
+        </div>
 
-                  <p className="text-sm text-slate-400 tracking-wider">Delivered</p>
-                  <p className="text-lg font-bold">{formatNumber(orderStats.ordersDelivered)}</p>
-                  <div className="border-t border-slate-700 mb-2"></div>
+        {/* Users & Admins Card */}
+        <div className="bg-card border border-line rounded-xl shadow-sm p-5 flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                Total Users
+              </p>
+              <p className="text-3xl font-bold text-ink mt-1">
+                {formatNumber(userStats.totalUser)}
+              </p>
+            </div>
+            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+              Accounts
+            </span>
+          </div>
 
-                  <p className="text-sm text-slate-400 tracking-wider">Canceled</p>
-                  <p className="text-lg font-bold">{formatNumber(orderStats.ordersCanceled)}</p>
-                </div>
-              </div>
+          <div className="pt-3 border-t border-line flex items-center justify-between text-sm">
+            <span className="text-muted">
+              Admins: <strong className="text-ink">{formatNumber(userStats.admin)}</strong>
+            </span>
+            <span className="text-muted">
+              Customers: <strong className="text-ink">{formatNumber(userStats.user)}</strong>
+            </span>
+          </div>
+        </div>
+
+        {/* Orders Breakdown Card */}
+        <div className="bg-card border border-line rounded-xl shadow-sm p-5 flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                Total Orders
+              </p>
+              <p className="text-3xl font-bold text-ink mt-1">{formatNumber(orderStats.orders)}</p>
+            </div>
+            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-brand border border-blue-200">
+              Sales
+            </span>
+          </div>
+
+          <div className="pt-3 border-t border-line grid grid-cols-3 gap-2 text-center text-xs">
+            <div className="bg-page rounded-md py-1.5 px-1">
+              <p className="text-muted">Pending</p>
+              <p className="font-bold text-ink text-sm mt-0.5">
+                {formatNumber(orderStats.ordersPending)}
+              </p>
+            </div>
+            <div className="bg-page rounded-md py-1.5 px-1">
+              <p className="text-muted">Delivered</p>
+              <p className="font-bold text-emerald-600 text-sm mt-0.5">
+                {formatNumber(orderStats.ordersDelivered)}
+              </p>
+            </div>
+            <div className="bg-page rounded-md py-1.5 px-1">
+              <p className="text-muted">Canceled</p>
+              <p className="font-bold text-red-600 text-sm mt-0.5">
+                {formatNumber(orderStats.ordersCanceled)}
+              </p>
             </div>
           </div>
         </div>
-        <div className="p-4 flex-1 md:w-1/2 bg-[#16171d] md:border-l border-t md:border-t-0 border-slate-700">
-          <p className="text-xl">Admin panel</p>
-          <p className="text-slate-400 text-sm mb-2">Controls</p>
-          <div className="h-0 w-full border-t border-slate-700 my-4"></div>
-          <p className="text-lg text-slate-300">Last orders</p>
-          <div className="h-0 w-full border-t border-slate-700 my-4"></div>
-          <div className="flex justify-evenly align-middle gap-4 relative overflow-x-auto pb-1">
-            {order.length === 0 ? (
-              <i>No orders yet!</i>
-            ) : (
-              order.map((item) => (
-                <div
-                  key={item.id}
-                  className="h-fit min-w-54 bg-slate-700 text-white rounded-xl shadow-lg p-2 space-y-2"
-                >
-                  <div className="flex justify-between align-middle">
-                    <p className="text-slate-400 text-xs tracking-tight">ID:{item.id}</p>
-                    <button
-                      disabled={isCompleted[item.id]}
-                      onClick={() => {
-                        handleCancel(item.id);
-                      }}
-                      className={`p-0.5 px-2 bg-red-500 rounded-2xl hover:ring-2 active:ring-red-500 cursor-pointer transition ${isCompleted[item.id] && 'hidden'}`}
-                    >
-                      Cancel
-                    </button>
+      </div>
+
+      {/* Recent Orders Section */}
+      <div className="bg-card border border-line rounded-xl shadow-sm p-6 space-y-5">
+        <div className="flex items-center justify-between pb-4 border-b border-line">
+          <div>
+            <h2 className="text-xl font-bold tracking-tight text-ink">Last Orders</h2>
+            <p className="text-xs text-muted mt-0.5">Manage recent customer orders</p>
+          </div>
+
+          <NavLink to={'/admin/orders'} className="text-sm font-medium text-brand hover:underline">
+            View all orders &rarr;
+          </NavLink>
+        </div>
+
+        {order.length === 0 ? (
+          <div className="bg-page border border-line rounded-lg p-10 text-center">
+            <p className="text-sm text-muted">No orders yet!</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {order.map((item) => (
+              <div
+                key={item.id}
+                className="bg-page border border-line text-ink rounded-xl p-4 flex flex-col justify-between gap-4"
+              >
+                {/* Header: ID & Cancel Button */}
+                <div className="flex items-start justify-between gap-2 pb-3 border-b border-line">
+                  <div>
+                    <span className="text-xs font-medium text-muted">Order ID: #{item.id}</span>
+                    <p className="text-xs text-muted mt-0.5">
+                      {formatDate(item.createdAt)} · {item.username}
+                    </p>
                   </div>
-                  <h3 className="text-center text-xl">Products</h3>
-                  <div className="border bg-slate-600 min-h-18 flex flex-col justify-center align-middle gap-2">
+
+                  <button
+                    disabled={isCompleted[item.id]}
+                    onClick={() => {
+                      handleCancel(item.id);
+                    }}
+                    className={`px-2.5 py-1 rounded-md border border-red-200 bg-red-50 text-red-600 text-xs font-medium hover:bg-red-100 cursor-pointer transition-colors ${isCompleted[item.id] ? 'hidden' : ''}`}
+                  >
+                    Cancel
+                  </button>
+                </div>
+
+                {/* Products List */}
+                <div>
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted mb-2">
+                    Products
+                  </h3>
+                  <div className="bg-card border border-line rounded-lg p-3 space-y-1.5">
                     {item.orderItems.map((i) => (
-                      <div
-                        key={i.id}
-                        className="flex justify-center align-middle text-center gap-2"
-                      >
-                        <p className="text-lg tracking-wider">{i.product}</p>
-                        <p className="text-slate-300 text-sm tracking-tighter">{i.quantity}</p>
-                        <p className="text-slate-300 text-sm tracking-tighter">
+                      <div key={i.id} className="flex items-center justify-between text-sm gap-2">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="font-medium text-ink truncate">{i.product}</span>
+                          <span className="text-xs text-muted shrink-0">× {i.quantity}</span>
+                        </div>
+                        <span className="font-medium text-ink shrink-0">
                           {formatINR(i.priceAtPurchased)}
-                        </p>
+                        </span>
                       </div>
                     ))}
                   </div>
-                  <div className="text-right text-slate-300">
-                    <p>Total price - {formatINR(item.totalPrice)}</p>
-                    <p>Status - {item.status}</p>
-                  </div>
-                  <div className="flex justify-between">
-                    <div className="text-sm text-slate-300">
-                      <p>{formatDate(item.createdAt)}</p>
-                      <p>{item.username}</p>
-                    </div>
-                    <div className="flex justify-evenly align-middle">
-                      <button
-                        disabled={isCompleted[item.id]}
-                        onClick={() => {
-                          handleDelivered(item.id);
-                        }}
-                        className={`p-0.5 px-2 bg-green-500 rounded-2xl hover:ring-2 active:ring-green-500 cursor-pointer transition ${isCompleted[item.id] && 'hidden'}`}
-                      >
-                        Delivered
-                      </button>
-                    </div>
-                  </div>
                 </div>
-              ))
-            )}
+
+                {/* Footer: Status, Total, & Mark Delivered */}
+                <div className="space-y-3 pt-3 border-t border-line">
+                  <div className="flex items-center justify-between">
+                    <span
+                      className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+                        item.status === 'DELIVERED'
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : item.status === 'CANCELED'
+                            ? 'bg-red-50 text-red-700 border border-red-200'
+                            : 'bg-blue-50 text-brand border border-blue-200'
+                      }`}
+                    >
+                      {item.status}
+                    </span>
+
+                    <p className="text-sm font-bold text-ink">{formatINR(item.totalPrice)}</p>
+                  </div>
+
+                  {!isCompleted[item.id] && (
+                    <button
+                      disabled={isCompleted[item.id]}
+                      onClick={() => {
+                        handleDelivered(item.id);
+                      }}
+                      className="w-full py-2 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer transition-colors"
+                    >
+                      Mark as Delivered
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
-          <div className="mt-2">
-            <NavLink to={'/admin/orders'} className={'text-xl text-blue-500 hover:underline'}>
-              Orders
-            </NavLink>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );
