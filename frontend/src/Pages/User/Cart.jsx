@@ -2,7 +2,14 @@ import { useEffect, useState } from 'react';
 import { formatINR } from '../../utils/formatters';
 import { useAuth } from '../../Context/useAuth';
 import { LuTrash2 } from 'react-icons/lu';
-import { cartOrder, clearCart, fetchCartItems, removeItem, updateQuantity } from '../../Service/cartService';
+import {
+  cartOrder,
+  clearCart,
+  fetchCartItems,
+  removeItem,
+  updateQuantity,
+} from '../../Service/cartService';
+import { useNavigate } from 'react-router-dom';
 
 const Cart = () => {
   const { user } = useAuth();
@@ -15,7 +22,12 @@ const Cart = () => {
   const [updatingId, setUpdatingId] = useState(null);
   const [cartVersion, setCartVersion] = useState(0);
 
+  const navigate = useNavigate();
+
   useEffect(() => {
+    if (user === null) {
+      return;
+    }
     const fetchCart = async () => {
       try {
         setLoading(true);
@@ -33,7 +45,7 @@ const Cart = () => {
     };
 
     fetchCart();
-  }, [cartVersion]);
+  }, [cartVersion, user]);
 
   // Update cart version
   const updateCartVersion = () => {
@@ -106,6 +118,24 @@ const Cart = () => {
       updateCartVersion();
     }
   };
+
+  if (user === null)
+    return (
+      <div className="bg-card border border-line rounded-xl p-12 text-center max-w-md mx-auto my-12 space-y-4">
+        <p className="text-lg font-semibold text-red-600">
+          User not logged in{' '}
+          <span className="block text-sm font-normal text-muted mt-1">Please login first</span>
+        </p>
+        <button
+          onClick={() => {
+            navigate('/login');
+          }}
+          className="px-5 py-2 rounded-md bg-brand hover:bg-brand-hover text-inverse text-sm font-medium cursor-pointer transition-colors"
+        >
+          Login
+        </button>
+      </div>
+    );
 
   return (
     <div className="space-y-6">

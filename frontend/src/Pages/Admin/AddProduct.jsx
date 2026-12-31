@@ -18,6 +18,10 @@ const AddProduct = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (user === null || user?.role !== 'admin') {
+      navigate('/');
+      return;
+    }
     const getCategories = async () => {
       try {
         const response = await fetch('/api/product/categories', {
@@ -34,7 +38,7 @@ const AddProduct = () => {
     };
 
     getCategories();
-  }, []);
+  }, [navigate, user]);
 
   const handleChange = (e) => {
     setProductDetails({ ...productDetails, [e.target.name]: e.target.value });

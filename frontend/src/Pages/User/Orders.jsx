@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { formatINR } from '../../utils/formatters';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../Context/useAuth';
 
 const Orders = () => {
   const [order, setOrder] = useState([]);
@@ -10,7 +12,14 @@ const Orders = () => {
   const [isCompleted, setIsCompleted] = useState({});
   const [orderVersion, setOrderVersion] = useState(0);
 
+  const { user } = useAuth();
+
+  const navigate = useNavigate();
+
   useEffect(() => {
+    if (user === null) {
+      return;
+    }
     const fetchOrders = async () => {
       try {
         setLoading(true);
@@ -48,7 +57,7 @@ const Orders = () => {
       }
     };
     fetchOrders();
-  }, [page, orderVersion]);
+  }, [page, orderVersion, user]);
 
   const pageForward = (e) => {
     e.preventDefault();
@@ -88,6 +97,24 @@ const Orders = () => {
       console.log('Something went wrong: ', error);
     }
   };
+
+  if (user === null)
+    return (
+      <div className="bg-card border border-line rounded-xl p-12 text-center max-w-md mx-auto my-12 space-y-4">
+        <p className="text-lg font-semibold text-red-600">
+          User not logged in{' '}
+          <span className="block text-sm font-normal text-muted mt-1">Please login first</span>
+        </p>
+        <button
+          onClick={() => {
+            navigate('/login');
+          }}
+          className="px-5 py-2 rounded-md bg-brand hover:bg-brand-hover text-inverse text-sm font-medium cursor-pointer transition-colors"
+        >
+          Login
+        </button>
+      </div>
+    );
 
   return (
     <div className="space-y-6">

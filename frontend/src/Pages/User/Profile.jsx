@@ -24,6 +24,9 @@ const Profile = () => {
   };
 
   useEffect(() => {
+    if (user === null) {
+      return;
+    }
     const fetchLastOrder = async () => {
       try {
         const res = await fetch(`/api/user/last-order`, {
@@ -41,7 +44,7 @@ const Profile = () => {
     };
 
     fetchLastOrder();
-  }, []);
+  }, [user]);
 
   const formatDate = (date) => {
     if (!date) return 'N/A';

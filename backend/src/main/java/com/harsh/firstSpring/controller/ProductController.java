@@ -13,11 +13,11 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api")
-public class MyController {
+public class ProductController {
 
 	private final ProductService productService;
 	
-	public MyController(ProductService productService) {
+	public ProductController(ProductService productService) {
 		this.productService = productService;
 	}
 	

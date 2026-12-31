@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import ControlPanel from './ControlPanel';
 import { LuEllipsisVertical, LuSearch } from 'react-icons/lu';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../../Context/useAuth';
 
 const Products = () => {
   const [products, setProducts] = useState([]);
@@ -19,7 +21,14 @@ const Products = () => {
     keyword: '',
   });
 
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
   useEffect(() => {
+    if (user === null || user?.role !== 'admin') {
+      navigate('/');
+      return;
+    }
     const fetchData = async () => {
       setLoading(true);
       try {
@@ -56,7 +65,7 @@ const Products = () => {
 
     getCategories();
     fetchData();
-  }, [page, productVersion]);
+  }, [page, productVersion, navigate, user]);
 
   const pageForward = (e) => {
     e.preventDefault();
@@ -88,6 +97,24 @@ const Products = () => {
       console.log('Error: ', error);
     }
   };
+
+  if (user === null || user?.role !== 'admin')
+    return (
+      <div className="bg-card border border-line rounded-xl p-12 text-center max-w-md mx-auto my-12 space-y-4">
+        <p className="text-lg font-semibold text-red-600">
+          User not logged in or not an admin{' '}
+          <span className="block text-sm font-normal text-muted mt-1">Please login first</span>
+        </p>
+        <button
+          onClick={() => {
+            navigate('/login');
+          }}
+          className="px-5 py-2 rounded-md bg-brand hover:bg-brand-hover text-inverse text-sm font-medium cursor-pointer transition-colors"
+        >
+          Login
+        </button>
+      </div>
+    );
 
   return (
     <div className="space-y-6">
