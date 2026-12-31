@@ -34,12 +34,20 @@ public class CartController {
             @PathVariable Integer productId,
             @RequestParam int quantity
     ) {
-        return cartService.incrementQuantity(userPrincipal, productId, quantity);
+        return cartService.updateQuantity(userPrincipal, productId, quantity);
     }
 
     @DeleteMapping("/cart")
     public ResponseEntity<Void> clearCart(@AuthenticationPrincipal UserPrincipal userPrincipal) {
         cartService.clearCart(userPrincipal);
         return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/cart/{productId}")
+    public ResponseEntity<Boolean> removeItem(
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
+            @PathVariable Integer productId
+        ) {
+        return ResponseEntity.ok(cartService.removeItem(userPrincipal, productId));
     }
 }

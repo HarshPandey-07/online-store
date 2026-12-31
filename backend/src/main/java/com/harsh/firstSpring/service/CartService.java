@@ -103,7 +103,7 @@ public class CartService {
     }
 
     @Transactional
-    public String incrementQuantity(UserPrincipal user, Integer productId, int quantity) {
+    public String updateQuantity(UserPrincipal user, Integer productId, int quantity) {
         if(quantity <= 0)
             throw new RuntimeException("Quantity must be greater than 0");
 
@@ -114,7 +114,7 @@ public class CartService {
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException("Product not in the cart"));
 
-        cartItem.setQuantity(cartItem.getQuantity() + quantity);
+        cartItem.setQuantity(quantity);
         return "Quantity updated";
     }
 
@@ -126,5 +126,11 @@ public class CartService {
             return;
 
         cart.getItems().clear();
+    }
+
+    @Transactional
+    public Boolean removeItem(UserPrincipal user, Integer productId) {
+        Cart cart = cartRepo.findByUserId(user.user().getId());
+        return cart.getItems().removeIf(item -> item.getProduct().getId().equals(productId));
     }
 }

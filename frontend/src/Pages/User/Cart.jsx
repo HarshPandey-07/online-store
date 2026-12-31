@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { formatINR } from '../../utils/formatters';
 import { useAuth } from '../../Context/useAuth';
 import { LuTrash2 } from 'react-icons/lu';
+import { cartOrder, clearCart, fetchCartItems, removeItem, updateQuantity } from '../../Service/cartService';
 
 const Cart = () => {
   const { user } = useAuth();
@@ -20,22 +21,10 @@ const Cart = () => {
         setLoading(true);
         setError(null);
 
-        const res = await fetch('/api/cart', {
-          credentials: 'include',
-        });
+        const cart = await fetchCartItems();
 
-        if (!res.ok) {
-          if (res.status === 401) {
-            setError('User not logged in');
-          } else if (res.status === 403) {
-            setError('Access denied');
-          }
-          return;
-        }
-
-        const data = await res.json();
-        setDisable(data.items.length === 0);
-        setCart(data.items);
+        setDisable(cart.items.length === 0);
+        setCart(cart.items);
       } catch (error) {
         setError(`Something went wrong ${error}`);
       } finally {
@@ -51,28 +40,16 @@ const Cart = () => {
     setCartVersion((prev) => prev + 1);
   };
 
-  // 1. PURE FRONTEND: Grand Total Calculation
+  // Grand Total Calculation
   const cartTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-  // 2. BACKEND REQUIRED: Update Quantity (- / +)
+  // Update quantity of products in cart
   const handleUpdateQty = async (productId, newQty) => {
     if (newQty < 1) return;
     setUpdatingId(productId);
 
     try {
-      // TODO: Match this URL, method (PATCH/PUT), and body to your backend controller
-      const res = await fetch(`/api/cart/${productId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ quantity: newQty }),
-        credentials: 'include',
-      });
-
-      if (!res.ok) {
-        console.log('Failed to update quantity', res.status, res.statusText);
-        return;
-      }
-
+      await updateQuantity(productId, newQty);
       updateCartVersion();
     } catch (error) {
       console.log('Error updating quantity:', error);
@@ -81,22 +58,12 @@ const Cart = () => {
     }
   };
 
-  // 3. BACKEND REQUIRED: Remove Single Item
+  // Remove Single Item
   const handleRemoveItem = async (productId) => {
     setUpdatingId(productId);
 
     try {
-      // TODO: Match this URL and method (DELETE) to your backend controller
-      const res = await fetch(`/api/cart/${productId}`, {
-        method: 'DELETE',
-        credentials: 'include',
-      });
-
-      if (!res.ok) {
-        console.log('Failed to remove item', res.status, res.statusText);
-        return;
-      }
-
+      await removeItem(productId);
       updateCartVersion();
     } catch (error) {
       console.log('Error removing item:', error);
@@ -113,25 +80,14 @@ const Cart = () => {
   const handleOrder = async () => {
     if (user === null) {
       setDisable(true);
-      console.log('User not logged in');
+      setError('User not logged in');
       return;
     }
 
     setDisable(true);
 
     try {
-      const res = await fetch('/api/user/order/cart', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-      });
-
-      if (!res.ok) {
-        console.log('Something went wrong while sending order', res.status, res.statusText);
-        return;
-      }
-
-      console.log(await res.text());
+      await cartOrder();
     } catch (error) {
       console.log('Something went wrong', error);
     } finally {
@@ -142,17 +98,7 @@ const Cart = () => {
 
   const handleClearCart = async () => {
     try {
-      const res = await fetch('/api/cart', {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-      });
-
-      if (!res.ok) {
-        console.log('Something went wrong while sending order', res.status, res.statusText);
-        return;
-      }
-
+      await clearCart();
       setDisable(true);
     } catch (error) {
       console.log(`Something went wrong ${error}`);
