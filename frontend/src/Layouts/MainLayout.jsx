@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import Navbar from './Navbar';
-import Footer from './Footer';
-import AdminSidebar from './AdminSidebar';
+import Navbar from '../Components/Navbar';
+import Footer from '../Components/Footer';
+import AdminSidebar from '../Components/AdminSidebar';
 
 const MainLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);

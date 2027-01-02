@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { LuSearch } from 'react-icons/lu';
 import ProductCard from '../Components/ProductCard';
 import { fetchProductsUser, handleProductSearch } from '../Service/productService';
+import Pagination from '../Components/Pagination';
 
 const Home = () => {
   const [products, setProducts] = useState([]);
@@ -126,59 +127,12 @@ const Home = () => {
         </form>
 
         {/* Unified Pagination Controls */}
-        {hasSearched
-          ? searchPageInfo &&
-            Object.keys(searchPageInfo).length > 0 && (
-              <div className="flex items-center justify-between sm:justify-end gap-4 text-sm text-muted">
-                <span>
-                  Page <strong className="text-ink">{searchPageInfo.page + 1}</strong> of{' '}
-                  <strong className="text-ink">{searchPageInfo.totalPages}</strong> (
-                  {searchPageInfo.totalElements} items)
-                </span>
-                <div className="flex gap-2">
-                  <button
-                    onClick={searchPageBackward}
-                    disabled={searchPage === 0}
-                    className="px-3 py-1.5 rounded-md border border-line bg-page text-ink font-medium hover:bg-line/50 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
-                  >
-                    Previous
-                  </button>
-                  <button
-                    onClick={searchPageForward}
-                    disabled={searchPageInfo.totalPages <= searchPage + 1}
-                    className="px-3 py-1.5 rounded-md border border-line bg-page text-ink font-medium hover:bg-line/50 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
-            )
-          : pageInfo &&
-            Object.keys(pageInfo).length > 0 && (
-              <div className="flex items-center justify-between sm:justify-end gap-4 text-sm text-muted">
-                <span>
-                  Page <strong className="text-ink">{pageInfo.page + 1}</strong> of{' '}
-                  <strong className="text-ink">{pageInfo.totalPages}</strong> (
-                  {pageInfo.totalElements} items)
-                </span>
-                <div className="flex gap-2">
-                  <button
-                    onClick={pageBackward}
-                    disabled={page === 0}
-                    className="px-3 py-1.5 rounded-md border border-line bg-page text-ink font-medium hover:bg-line/50 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
-                  >
-                    Previous
-                  </button>
-                  <button
-                    onClick={pageForward}
-                    disabled={pageInfo.totalPages <= page + 1}
-                    className="px-3 py-1.5 rounded-md border border-line bg-page text-ink font-medium hover:bg-line/50 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
-            )}
+        <Pagination
+          pageInfo={hasSearched ? searchPageInfo : pageInfo}
+          page={hasSearched ? searchPage : page}
+          onPrev={hasSearched ? searchPageBackward : pageBackward}
+          onNext={hasSearched ? searchPageForward : pageForward}
+        />
       </div>
 
       {/* Products Grid */}

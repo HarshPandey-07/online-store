@@ -4,8 +4,8 @@ import './App.css';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import Signup from './Pages/User/Signup';
 import Orders from './Pages/User/Orders';
-import MainLayout from './Components/MainLayout';
-import AuthLayout from './Components/AuthLayout';
+import MainLayout from './Layouts/MainLayout';
+import AuthLayout from './Layouts/AuthLayout';
 import Dashboard from './Pages/Admin/Dashboard';
 import AuthProvider from './Context/AuthProvider';
 import AddProduct from './Pages/Admin/AddProduct';
@@ -13,7 +13,7 @@ import AdminOrders from './Pages/Admin/Orders';
 import Products from './Pages/Admin/ProductsPage/Products';
 import Profile from './Pages/User/Profile';
 import Cart from './Pages/User/Cart';
-import AdminRoute from './Components/AdminRoute';
+import AdminRoute from './Layouts/AdminRoute';
 
 const router = createBrowserRouter([
   {
