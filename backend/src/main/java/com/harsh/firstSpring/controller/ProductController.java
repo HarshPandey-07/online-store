@@ -22,7 +22,7 @@ public class ProductController {
 	}
 	
 	@GetMapping("/product")
-	public PageResponse<ResponseProductDTO> myMethod(
+	public PageResponse<ResponseProductDTO> getProducts(
 			@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "10") int size
 	) {
@@ -30,7 +30,7 @@ public class ProductController {
 	}
 	
 	@GetMapping("/product/{id}")
-	public ResponseProductDTO getProduct(@PathVariable int id) {
+	public ResponseProductDTO getProductSingle(@PathVariable int id) {
 		return productService.viewProductSingle(id);
 	}
 
@@ -60,8 +60,12 @@ public class ProductController {
 	}
 
 	@GetMapping("/product/search")
-	public List<ResponseProductDTO> searchItems(@RequestParam String keyword) {
-		return productService.searchItems(keyword);
+	public PageResponse<ResponseProductDTO> searchItems(
+			@RequestParam String keyword,
+			@RequestParam(defaultValue = "0") int page,
+			@RequestParam(defaultValue = "10") int size
+	) {
+		return productService.searchItems(keyword, page, size);
 	}
 
 	@GetMapping("/admin/product/stats")

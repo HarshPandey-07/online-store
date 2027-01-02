@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -19,6 +20,8 @@ const AuthProvider = ({ children }) => {
         }
       } catch (error) {
         console.log(`Something went wrong ${error}`);
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -33,7 +36,7 @@ const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
-  return <AuthContext value={{ user, setUser, login, logout }}>{children}</AuthContext>;
+  return <AuthContext value={{ user, setUser, login, logout, loading }}>{children}</AuthContext>;
 };
 
 export default AuthProvider;

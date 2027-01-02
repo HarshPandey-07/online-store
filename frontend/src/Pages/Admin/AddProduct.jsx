@@ -18,10 +18,6 @@ const AddProduct = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (user === null || user?.role !== 'admin') {
-      navigate('/');
-      return;
-    }
     const getCategories = async () => {
       try {
         const response = await fetch('/api/product/categories', {
@@ -68,24 +64,6 @@ const AddProduct = () => {
       setDisable(false);
     }
   };
-
-  if (user === null || user?.role !== 'admin')
-    return (
-      <div className="bg-card border border-line rounded-xl p-12 text-center max-w-md mx-auto my-12 space-y-4">
-        <p className="text-lg font-semibold text-red-600">
-          User not logged in or not an admin{' '}
-          <span className="block text-sm font-normal text-muted mt-1">Please login first</span>
-        </p>
-        <button
-          onClick={() => {
-            navigate('/login');
-          }}
-          className="px-5 py-2 rounded-md bg-brand hover:bg-brand-hover text-inverse text-sm font-medium cursor-pointer transition-colors"
-        >
-          Login
-        </button>
-      </div>
-    );
 
   return (
     <div className="max-w-2xl mx-auto bg-card border border-line rounded-xl shadow-sm p-6 sm:p-8">

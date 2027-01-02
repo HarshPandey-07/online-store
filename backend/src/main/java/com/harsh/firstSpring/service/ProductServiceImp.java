@@ -50,8 +50,8 @@ public class ProductServiceImp implements ProductService {
     @Override
     public PageResponse<ResponseProductDTO> viewProducts(int page, int size) {
         PageRequest pageable = PageRequest.of(page, size);
-        Page<Product> productPage = productRepo.findAll(pageable);
-        Page<ResponseProductDTO> dto = productPage.map(mapper::toDTO);
+        Page<ResponseProductDTO> dto = productRepo.findAll(pageable)
+                .map(mapper::toDTO);
         PageResponse<ResponseProductDTO> pageDTO = new PageResponse<>();
 
         pageDTO.setContent(dto.getContent());
@@ -124,10 +124,19 @@ public class ProductServiceImp implements ProductService {
     }
 
     @Override
-    public List<ResponseProductDTO> searchItems(String keyword) {
-        return productRepo.searchItems(keyword).stream()
-                .map(mapper::toDTO)
-                .toList();
+    public PageResponse<ResponseProductDTO> searchItems(String keyword, int page, int size) {
+        PageRequest pageable = PageRequest.of(page, size);
+        Page<ResponseProductDTO> dto = productRepo.searchItems(keyword, pageable)
+                .map(mapper::toDTO);
+        PageResponse<ResponseProductDTO> pageDTO = new PageResponse<>();
+
+        pageDTO.setContent(dto.getContent());
+        pageDTO.setPage(dto.getNumber());
+        pageDTO.setSize(dto.getSize());
+        pageDTO.setTotalElements(dto.getTotalElements());
+        pageDTO.setTotalPages(dto.getTotalPages());
+
+        return pageDTO;
     }
 
     @Override

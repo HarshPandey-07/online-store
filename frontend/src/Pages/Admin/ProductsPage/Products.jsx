@@ -3,6 +3,7 @@ import ControlPanel from './ControlPanel';
 import { LuEllipsisVertical, LuSearch } from 'react-icons/lu';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../Context/useAuth';
+import { handleProductSearchAdmin } from '../../../Service/productService';
 
 const Products = () => {
   const [products, setProducts] = useState([]);
@@ -17,18 +18,16 @@ const Products = () => {
   const [selectedProduct, setSelectedProduct] = useState({});
 
   const [results, setResults] = useState([]);
-  const [search, setSearch] = useState({
-    keyword: '',
-  });
+  const [search, setSearch] = useState('');
+  const [searchPage, setSearchPage] = useState(0);
+  const [searchPageInfo, setSearchPageInfo] = useState({});
+  const [hasSearched, setHasSearched] = useState(false);
+  const [searchedText, setSearchedText] = useState('');
 
   const { user } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (user === null || user?.role !== 'admin') {
-      navigate('/');
-      return;
-    }
     const fetchData = async () => {
       setLoading(true);
       try {
@@ -81,40 +80,48 @@ const Products = () => {
     setSelectedProduct(product);
   };
 
-  const handleSearch = async () => {
-    if (search.keyword === null || search.keyword === '') return;
-
+  const fetchSearchPage = async (targetPage) => {
+    if (!search.trim()) {
+      setResults([]);
+      return;
+    }
     try {
-      const res = await fetch(`/api/product/search?keyword=${search.keyword}`);
-      if (!res.ok) {
-        console.log('Something went wrong: ', res.statusText);
-        return;
-      }
-      const data = await res.json();
-
-      setResults(data);
+      const data = await handleProductSearchAdmin(search, targetPage);
+      setResults(data.content);
+      setSearchPageInfo({
+        page: data.page,
+        size: data.size,
+        totalElements: data.totalElements,
+        totalPages: data.totalPages,
+      });
+      setHasSearched(true);
+      setSearchedText(search);
     } catch (error) {
-      console.log('Error: ', error);
+      console.error('Error: ', error);
     }
   };
 
-  if (user === null || user?.role !== 'admin')
-    return (
-      <div className="bg-card border border-line rounded-xl p-12 text-center max-w-md mx-auto my-12 space-y-4">
-        <p className="text-lg font-semibold text-red-600">
-          User not logged in or not an admin{' '}
-          <span className="block text-sm font-normal text-muted mt-1">Please login first</span>
-        </p>
-        <button
-          onClick={() => {
-            navigate('/login');
-          }}
-          className="px-5 py-2 rounded-md bg-brand hover:bg-brand-hover text-inverse text-sm font-medium cursor-pointer transition-colors"
-        >
-          Login
-        </button>
-      </div>
-    );
+  const handleSearch = async (e) => {
+    e?.preventDefault();
+    setSearchPage(0);
+    fetchSearchPage(0);
+  };
+
+  const searchPageForward = () => {
+    if (searchPageInfo.totalPages > searchPage + 1) {
+      const nextPage = searchPage + 1;
+      setSearchPage(nextPage);
+      fetchSearchPage(nextPage);
+    }
+  };
+
+  const searchPageBackward = () => {
+    if (searchPage !== 0) {
+      const nextPage = searchPage - 1;
+      setSearchPage(nextPage);
+      fetchSearchPage(nextPage);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -129,37 +136,67 @@ const Products = () => {
 
       {/* Top Bar: Pagination + Search */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card border border-line rounded-xl p-4">
-        {/* Pagination */}
-        {!pageInfo || Object.keys(pageInfo).length === 0 ? (
-          <i className="text-sm text-muted">No items</i>
-        ) : (
-          <div className="flex flex-wrap items-center justify-between sm:justify-start gap-4 text-sm text-muted">
-            <p>
-              {pageInfo.page + 1}-{pageInfo.totalPages} of {pageInfo.totalElements} results, and
-              size of {pageInfo.size}
-            </p>
-            <div className="flex gap-2">
-              <button
-                onClick={pageBackward}
-                className={`px-3 py-1.5 rounded-md border border-line bg-page text-brand font-medium cursor-pointer hover:bg-line/50 ${page === 0 ? 'hidden' : ''}`}
-              >
-                Previous
-              </button>
-              <button
-                onClick={pageForward}
-                className={`px-3 py-1.5 rounded-md border border-line bg-page text-brand font-medium cursor-pointer hover:bg-line/50 ${pageInfo.totalPages === page + 1 ? 'hidden' : ''}`}
-              >
-                Next
-              </button>
-            </div>
-          </div>
-        )}
+        {/* Unified Pagination Controls */}
+        {hasSearched
+          ? searchPageInfo &&
+            Object.keys(searchPageInfo).length > 0 && (
+              <div className="flex items-center justify-between sm:justify-end gap-4 text-sm text-muted">
+                <p>
+                  {searchPageInfo.page + 1}-{searchPageInfo.totalPages} of{' '}
+                  {searchPageInfo.totalElements} results, and size of {searchPageInfo.size}
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    onClick={searchPageBackward}
+                    className={`px-3 py-1.5 rounded-md border border-line bg-page text-brand font-medium cursor-pointer hover:bg-line/50 ${searchPage === 0 ? 'hidden' : ''}`}
+                  >
+                    Previous
+                  </button>
+                  <button
+                    onClick={searchPageForward}
+                    className={`px-3 py-1.5 rounded-md border border-line bg-page text-brand font-medium cursor-pointer hover:bg-line/50 ${searchPageInfo.totalPages === searchPage + 1 ? 'hidden' : ''}`}
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )
+          : pageInfo &&
+            Object.keys(pageInfo).length > 0 && (
+              <div className="flex items-center justify-between sm:justify-end gap-4 text-sm text-muted">
+                <p>
+                  {pageInfo.page + 1}-{pageInfo.totalPages} of {pageInfo.totalElements} results, and
+                  size of {pageInfo.size}
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    onClick={pageBackward}
+                    className={`px-3 py-1.5 rounded-md border border-line bg-page text-brand font-medium cursor-pointer hover:bg-line/50 ${page === 0 ? 'hidden' : ''}`}
+                  >
+                    Previous
+                  </button>
+                  <button
+                    onClick={pageForward}
+                    className={`px-3 py-1.5 rounded-md border border-line bg-page text-brand font-medium cursor-pointer hover:bg-line/50 ${pageInfo.totalPages === page + 1 ? 'hidden' : ''}`}
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
 
         {/* Search */}
         <div className="flex w-full sm:w-auto">
           <input
+            value={search}
             onChange={(e) => {
-              setSearch({ ...search, [e.target.name]: e.target.value });
+              setSearch(e.target.value);
+              if (e.target.value === '') {
+                setSearchPage(0);
+                setSearchPageInfo({});
+                setResults([]);
+                setHasSearched(false);
+              }
             }}
             type="search"
             name="keyword"
@@ -183,6 +220,13 @@ const Products = () => {
           <div className="loader"></div>
         ) : error ? (
           <p className="text-red-600 text-sm">{error}</p>
+        ) : hasSearched && results.length === 0 ? (
+          <div className="w-full text-center py-16 bg-card border border-line rounded-lg">
+            <p className="text-ink font-medium">No results found for "{searchedText}"</p>
+            <p className="text-sm text-muted mt-1">
+              Try checking your spelling or using different keywords.
+            </p>
+          </div>
         ) : results.length !== 0 ? (
           results.map((product) => (
             <div

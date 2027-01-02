@@ -19,6 +19,6 @@ public interface ProductService {
     ResponseProductDTO updateProduct(int id, RequestProductDTO product);
     List<CategoryDTO> getAllCategories();
     String refillStocks(int id, int stocks);
-    List<ResponseProductDTO> searchItems(String keyword);
+    PageResponse<ResponseProductDTO> searchItems(String keyword, int size, int page);
     ProductStats productStats();
 }

@@ -108,10 +108,6 @@ const Dashboard = () => {
   };
 
   useEffect(() => {
-    if (user === null || user?.role !== 'admin') {
-      navigate('/');
-      return;
-    }
     const loadDashboard = async () => {
       await Promise.all([
         fetch('/api/admin/order/stats', { credentials: 'include' })
@@ -146,24 +142,6 @@ const Dashboard = () => {
 
     loadDashboard();
   }, [orderVersion, navigate, user]);
-
-  if (user === null || user?.role !== 'admin')
-    return (
-      <div className="bg-card border border-line rounded-xl p-12 text-center max-w-md mx-auto my-12 space-y-4">
-        <p className="text-lg font-semibold text-red-600">
-          User not logged in or not an admin{' '}
-          <span className="block text-sm font-normal text-muted mt-1">Please login first</span>
-        </p>
-        <button
-          onClick={() => {
-            navigate('/login');
-          }}
-          className="px-5 py-2 rounded-md bg-brand hover:bg-brand-hover text-inverse text-sm font-medium cursor-pointer transition-colors"
-        >
-          Login
-        </button>
-      </div>
-    );
 
   return (
     <div className="space-y-6">
